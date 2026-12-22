@@ -1349,6 +1349,7 @@ for(const k in TOKENS)S[k]=TOKENS[k]();S.vine=vineSprite();Object.assign(S,{cro:
    Entry: n name, s best score, r runner, d day of the last daily run, ds its score, dr its runner. */
 const LB={docs:new Map(),mine:store.get('pending',[]),db:null,uid:null,owner:false,state:window.claude?.use?'wait':'local',tab:'all',me:store.get('name','')};
 const cleanName=t=>String(t??'').normalize('NFC').replace(/[\p{C}]/gu,'').replace(/\s+/g,' ').trim().slice(0,14);
+const ev={on:false,name:'',prize:'',logo:'',mode:'sprint',idle:25,...store.get('event',{})},saveEv=()=>store.set('event',ev),evOn=()=>ev.on;
 /* RUDE NAMES. English, Malay and the Chinese and Tamil insults common in Malaysia. The list is lightly scrambled so it is
    not sitting in the page as plain text. Clear words are caught anywhere in a name, even spaced out or with numbers for
    letters. Short ones only count as a whole word, so names such as Hassan, Rapeah and Babitha are fine. */
@@ -1435,7 +1436,7 @@ const MODES={
   relay:{name:'Relay',line:'A team shares one run and swaps at every bead curtain.',tag:'2 to 4 players',crash:'cost',fixed:3},
   crowd:{name:'Crowd beat',line:'One person plays. The room claps the drum part.',tag:'1 player and a crowd',time:120,crash:'cost',fixed:4},
   bracket:{name:'Knockout',line:'Up to 16 names, paired into duels until one is left.',tag:'3 to 16 players'}};
-const ev={on:false,name:'',prize:'',logo:'',mode:'sprint',idle:25,...store.get('event',{})},saveEv=()=>store.set('event',ev),evOn=()=>ev.on;if(!MODES[ev.mode])ev.mode='sprint';
+if(!MODES[ev.mode])ev.mode='sprint';
 // Session length, in seconds. 0 means no limit. The organiser can change it in Settings, Event; a knockout uses the duel's.
 const timeKey=m=>m==='bracket'?'duel':m,lengthOf=m=>ev.time?.[timeKey(m)]??MODES[timeKey(m)]?.time??0,noLimit={free:'No limit',survival:'No limit',relay:'Two turns each',duel:'Until someone loses'};
 const clock=q=>{q=Math.max(0,Math.ceil(q));return q>=100?Math.floor(q/60)+':'+String(q%60).padStart(2,'0'):q+' s'},spell=q=>q%60?q<120?q+' seconds':`${Math.floor(q/60)} min ${q%60} s`:q===60?'1 minute':q/60+' minutes';
