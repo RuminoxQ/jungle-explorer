@@ -8,8 +8,9 @@ A Borneo-themed rhythm runner for events, with solo, duel, relay, crowd and knoc
 
 1. Open the game, then **More games**, then **Event setup**.
 2. Turn on **Event screen** and type the event name. Use the same name on every screen to share one leaderboard.
-3. To return to setup later, hold the event name for two seconds or press Shift and E.
-4. Use **Export all results** before 24 hours pass. Do not upload exported files here: they contain players' names.
+3. Choose the **Main game** and its **Session length**. Use the same length on every screen.
+4. To return to setup later, hold the event name for two seconds or press Shift and E.
+5. Use **Export all results** before 24 hours pass. Do not upload exported files here: they contain players' names.
 
 ## Scores
 
