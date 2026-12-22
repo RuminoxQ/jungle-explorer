@@ -6,7 +6,7 @@ A Borneo-themed rhythm runner for events, with solo, duel, relay, crowd and knoc
 
 ## Running an event
 
-1. Open the game, then **More games**, then **Event setup**.
+1. Open the game, then **Settings**, then the **Event** tab.
 2. Turn on **Event screen** and type the event name. Use the same name on every screen to share one leaderboard.
 3. Choose the **Main game** and its **Session length**. Use the same length on every screen.
 4. To return to setup later, hold the event name for two seconds or press Shift and E.

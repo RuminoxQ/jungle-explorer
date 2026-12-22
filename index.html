@@ -139,7 +139,7 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
 </div></div>
 
 <style>
-#settings>div{max-width:820px}#settings section{display:grid;gap:20px}#setTabs button{font-size:20px}
+#settings>div{max-width:900px}.lab_{font-size:20px}#fSetup,#ePrev{grid-column:1/-1}#ePrev{margin-top:8px;justify-self:start}#settings section{display:grid;gap:20px}#setTabs button{font-size:20px}
 .map{display:grid}.map>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 16px;align-items:center;border-top:3px solid var(--dim);padding:10px 0}.map b{font-size:20px}
 .map button{clip-path:none;min-width:52px;padding:8px 16px}.map button[aria-label^="Add"]{background:none;box-shadow:inset 0 0 0 3px var(--dim)}.map button.on{background:var(--y);color:var(--k)}.map button.rem{background:none;text-decoration:underline;text-underline-offset:4px}
 #keyNote,#padNote{min-height:1.4em;font-weight:700;color:var(--y)}
@@ -148,7 +148,7 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
 </style>
 <div id="settings" class="panel" hidden><div>
   <h2>Settings</h2>
-  <div class="row" id="setTabs"><button data-set="game">Game</button><button data-set="sound">Sound</button><button data-set="keys">Keyboard</button><button data-set="pad">Controller</button></div>
+  <div class="row" id="setTabs"><button data-set="game">Game</button><button data-set="sound">Sound</button><button data-set="keys">Keyboard</button><button data-set="pad">Controller</button><button data-set="event" id="tEvent">Event</button></div>
   <section data-pane="game">
   <div class="set"><label for="sCalm">Reduce shake and flashing</label><input type="checkbox" id="sCalm"><small>Steady screen, a plain fade when the view changes, no bursts of beads.</small></div>
   <div class="set"><label for="sBeat">Show the beat on screen</label><input type="checkbox" id="sBeat"><small>Lozenges with arrows run toward you and show the next move. Press when one reaches your feet. You can play with the sound off.</small></div>
@@ -174,11 +174,35 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
     <p>Choose a button to change it, or + to add another. The stick always changes lane, and down slides.</p><p id="padNote" role="status"></p>
     <div class="map" id="padMap"></div><div class="row"><button id="bPadReset">Reset all buttons</button></div>
   </section>
+  <section data-pane="event" id="eventPane" hidden>
+    <form id="eForm" class="fields" autocomplete="off">
+      <div class="set"><label for="eOn">Event screen</label><input type="checkbox" id="eOn"><small>Shows only the main game on the start page, plays a demo when nobody is there, and keeps a separate leaderboard for this event.</small></div>
+      <div class="two">
+        <label>Event name<input id="eName" maxlength="40"></label>
+        <label>Prize or message<input id="ePrize" maxlength="70"></label>
+        <label>Main game<select id="eMode"></select></label>
+        <label><span id="eLenFor">Session length</span><select id="eLen"></select></label>
+        <label id="eOwn" hidden>Length in seconds<input id="eSec" type="number" min="15" max="3600" step="5" inputmode="numeric"></label>
+        <label>Seconds before the demo starts<input id="eIdle" type="number" min="10" max="300" step="5"></label>
+      </div>
+    </form>
+    <div class="set"><b class="lab_">Logo</b><span class="row"><input id="eLogo" type="file" accept="image/*" hidden><button id="ePick">Choose logo</button><button id="eNoLogo">Remove</button></span>
+      <small>Shows under the title on the start page, and on the demo, end and duel result screens.</small><div class="brand" id="ePrev" data-brand></div></div>
+    <p id="eNote" role="status"></p>
+    <div class="set"><b class="lab_">Results</b><span class="row"><button id="eScores">Manage scores</button><button id="eCsv">Export all results</button><button id="eClear">Clear results</button></span></div>
+    <div id="fire" class="set"><b class="lab_">Firebase</b><span class="row"><button id="fGo">Connect</button><button id="fRules">Copy security rules</button><button id="fOff" hidden>Disconnect</button></span>
+      <small id="fNo" hidden>Firebase works in the downloaded HTML file, not on this page.</small><small id="fState" role="status"></small>
+      <div id="fSetup" class="fields"><p class="how">Share one leaderboard between several screens. Every result is deleted 24 hours after it is saved, here and online.</p>
+        <label for="fCfg">Paste your firebaseConfig<textarea id="fCfg" spellcheck="false" autocomplete="off" style="min-height:120px;font-size:16px"></textarea></label></div></div>
+    <p class="how">Use the same event name and session length on every screen. During an event, hold the event name or logo on the start page for two seconds, or press Shift and E, to come back here.</p>
+    <div class="row"><button id="eFull">Full screen</button></div>
+  </section>
   <div class="row"><button class="go" id="bBack">Done</button></div>
 </div></div>
 
 <div id="over" class="panel" hidden><div>
   <div id="result">
+    <div class="brand" data-brand hidden></div>
     <h2 id="oWhy"></h2>
     <div class="top"><canvas id="oScore" role="img"></canvas><span id="oBest">New best</span></div>
     <dl id="oStats"></dl>
@@ -195,10 +219,10 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
 </div></div>
 <div id="board" class="panel" hidden><div><div id="slotB"></div><div class="row"><button class="go" id="bBoardX">Done</button></div></div></div>
 <style>
-.brand{display:flex;align-items:center;gap:16px;font-weight:700;font-size:20px;line-height:1.2}.brand img{max-height:56px;max-width:190px;display:block}.brand b{display:block;font-size:24px;font-weight:800}.brand small{display:block;font-size:16px;color:var(--soft)}
+.brand{display:flex;align-items:center;gap:16px;font-weight:700;font-size:20px;line-height:1.2}.brand img{max-height:84px;max-width:min(260px,40vw);display:block;-webkit-user-drag:none}.brand img.plate{background:var(--w);padding:8px 12px}.brand:not([hidden]) span:only-child{padding-block:2px}#settings .brand{background:var(--deep);padding:12px 16px}#menu .brand:has(>img:only-child),#attract .brand:has(>img:only-child),#settings .brand:has(>img:only-child){background:none;padding:0}#result .brand,#win .brand{justify-self:start}#win .brand{justify-self:center}.low .brand img,.tall .brand img{max-height:54px;max-width:38vw}@media(max-height:560px){#result .brand{display:none}}.brand b{display:block;font-size:24px;font-weight:800}.brand small{display:block;font-size:16px;color:var(--soft)}
 #menu .brand{background:var(--deep);padding:10px 16px 12px;width:max-content;max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
-#modes>div,#eventp>div,#bracket>div{max-width:1080px}
+#modes>div,#bracket>div{max-width:1080px}
 .cards button{clip-path:none;text-align:left;padding:18px 20px 20px;display:grid;gap:6px;align-content:start;background:var(--sea);font-size:24px;font-weight:800;min-height:118px}
 .cards button small{font-size:17px;font-weight:500;line-height:1.35}.cards button em{font-style:normal;font-size:15px;font-weight:700;color:#BFE3DC}
 .cards button:focus-visible em{color:#333}
@@ -227,7 +251,7 @@ body:not(.touch) #d1,body:not(.touch) #d2{display:none}
 
 <div id="modes" class="panel" hidden><div>
   <h2>Choose a game</h2><div class="cards" id="modeCards"></div>
-  <div class="row"><button class="go" id="bModesX">Back</button><button id="bEvent">Event setup</button></div>
+  <div class="row"><button class="go" id="bModesX">Back</button></div>
 </div></div>
 
 <div id="lobby" class="panel" hidden><div>
@@ -237,7 +261,7 @@ body:not(.touch) #d1,body:not(.touch) #d2{display:none}
 
 <div id="hand" class="panel" hidden><div><p>Pass the controls to</p><h2 id="hName"></h2><p id="hTurn"></p><button class="go" id="bHand">Ready</button></div></div>
 
-<div id="win" class="panel" hidden><div><h2 id="wName"></h2><p id="wHow"></p><div class="two" id="wPair"></div>
+<div id="win" class="panel" hidden><div><div class="brand" data-brand hidden></div><h2 id="wName"></h2><p id="wHow"></p><div class="two" id="wPair"></div>
   <div class="row"><button class="go" id="bWinNext">Rematch</button><button id="bWinX">Done</button></div></div></div>
 
 <div id="bracket" class="panel" hidden><div>
@@ -245,32 +269,6 @@ body:not(.touch) #d1,body:not(.touch) #d2{display:none}
   <div class="row"><button class="go" id="bNext"></button><button id="bGiveA"></button><button id="bGiveB"></button><button id="bBkX">Back</button><button id="bBkNew">New bracket</button></div>
 </div></div>
 
-<div id="eventp" class="panel" hidden><div>
-  <h2>Event setup</h2>
-  <form id="eForm" class="fields" autocomplete="off">
-    <label class="check"><input type="checkbox" id="eOn">Event screen on</label>
-    <div class="two">
-      <label>Event name<input id="eName" maxlength="40"></label>
-      <label>Prize or message<input id="ePrize" maxlength="70"></label>
-      <label>Main game<select id="eMode"></select></label>
-      <label><span id="eLenFor">Session length</span><select id="eLen"></select></label>
-      <label id="eOwn" hidden>Length in seconds<input id="eSec" type="number" min="15" max="3600" step="5" inputmode="numeric"></label>
-      <label>Seconds before the demo starts<input id="eIdle" type="number" min="10" max="300" step="5"></label>
-      <label>Logo<input id="eLogo" type="file" accept="image/png,image/jpeg,image/webp"></label>
-    </div>
-  </form>
-  <section id="fire" class="fields"><h2 style="font-size:24px">Firebase</h2>
-    <p id="fNo" hidden>Firebase works in the downloaded HTML file, not on this page.</p>
-    <div id="fSetup" class="fields"><p class="how">Share one leaderboard between several screens. Every result is deleted 24 hours after it is saved, here and online.</p>
-      <label for="fCfg">Paste your firebaseConfig<textarea id="fCfg" spellcheck="false" autocomplete="off" style="min-height:120px;font-size:16px"></textarea></label></div>
-    <p id="fState" role="status"></p>
-    <div class="row"><button id="fGo">Connect</button><button id="fRules">Copy security rules</button><button id="fOff" hidden>Disconnect</button></div>
-  </section>
-  <div class="row"><button id="eNoLogo">Remove logo</button><button id="eFull">Full screen</button><button id="eSet">Settings</button><button id="eScores">Manage scores</button><button id="eCsv">Export all results</button><button id="eClear">Clear results</button></div>
-  <p id="eNote" role="status"></p>
-  <p class="how">Set the same session length on every screen, or scores will not be fair. Without Firebase, results are kept on this device only. During an event, hold the event name for two seconds, or press Shift and E, to come back here.</p>
-  <div class="row"><button class="go" id="bEventX">Done</button></div>
-</div></div>
 <div id="count" hidden></div>
 
 <script>
@@ -1233,7 +1231,7 @@ const MODES={
   crowd:{name:'Crowd beat',line:'One person plays. The room claps the drum part.',tag:'1 player and a crowd',time:120,crash:'cost',fixed:4},
   bracket:{name:'Knockout',line:'Up to 16 names, paired into duels until one is left.',tag:'3 to 16 players'}};
 const ev={on:false,name:'',prize:'',logo:'',mode:'sprint',idle:25,...store.get('event',{})},saveEv=()=>store.set('event',ev),evOn=()=>ev.on;if(!MODES[ev.mode])ev.mode='sprint';
-// Session length, in seconds. 0 means no limit. The organiser can change it in Event setup; a knockout uses the duel's.
+// Session length, in seconds. 0 means no limit. The organiser can change it in Settings, Event; a knockout uses the duel's.
 const timeKey=m=>m==='bracket'?'duel':m,lengthOf=m=>ev.time?.[timeKey(m)]??MODES[timeKey(m)]?.time??0,noLimit={free:'No limit',survival:'No limit',relay:'Two turns each',duel:'Until someone loses'};
 const clock=q=>{q=Math.max(0,Math.ceil(q));return q>=100?Math.floor(q/60)+':'+String(q%60).padStart(2,'0'):q+' s'},spell=q=>q%60?q<120?q+' seconds':`${Math.floor(q/60)} min ${q%60} s`:q===60?'1 minute':q/60+' minutes';
 const timeLeft=()=>G.time-Math.max(0,G.clk-G.lead);
@@ -1413,12 +1411,23 @@ addEventListener('online',()=>{if(!fbOn())return;FB.live?fbSend():fbStart()});
 
 // ---------------------------------------------------------------- event screen
 function brand(){
-  document.querySelectorAll('[data-brand]').forEach(d=>{d.hidden=!evOn();d.replaceChildren();if(!evOn())return;if(/^data:image\/(png|jpeg|webp);/.test(ev.logo)){const i=new Image();i.src=ev.logo;i.alt='';d.append(i)}const s=document.createElement('span'),b=document.createElement('b'),m=document.createElement('small');b.textContent=ev.name||'Jungle Explorer';m.textContent=ev.prize;s.append(b);if(ev.prize)s.append(m);d.append(s)});
+  const name=ev.name||(evOn()&&!ev.logo?'Jungle Explorer':''),logo=/^data:image\/(png|jpeg|webp);/.test(ev.logo);
+  document.querySelectorAll('[data-brand]').forEach(d=>{d.hidden=!(name||logo||ev.prize);d.replaceChildren();if(d.hidden)return;
+    if(logo){const i=new Image();i.src=ev.logo;i.alt=ev.name||'Event logo';i.draggable=false;if(ev.plate)i.className='plate';d.append(i)}
+    if(name||ev.prize){const s=document.createElement('span');for(const [t,q] of[['b',name],['small',ev.prize]])if(q){const e=document.createElement(t);e.textContent=q;s.append(e)}d.append(s)}});
+  $('eNoLogo').hidden=!logo;$('ePick').textContent=logo?'Change logo':'Choose logo';
   $('bStart').textContent=evOn()?'Play '+MODES[ev.mode].name:'Start run';$('tagline').hidden=evOn();$('bSet0').hidden=evOn();$('bModes').hidden=evOn();
 }
-function setLogo(file){                            // shrink it so it fits in this browser's storage
-  const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{const k=Math.min(1,480/i.width,160/i.height),c=mk(i.width*k,i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);ev.logo=c.toDataURL('image/png');if(ev.logo.length>4e5)ev.logo=c.toDataURL('image/webp',.8);URL.revokeObjectURL(u);saveEv();brand();$('eNote').textContent='Logo added.'};i.onerror=()=>{$('eNote').textContent='That picture could not be read. Use a PNG or JPG.'};i.src=u}
-function openEvent(){leaveDemo();G.state='menu';$('eOn').checked=ev.on;$('eName').value=ev.name;$('ePrize').value=ev.prize;$('eIdle').value=ev.idle;$('eMode').value=ev.mode;drawLen();$('eNote').textContent='';LB.staff=false;show('eventp')}
+function setLogo(file){                            // trim empty edges, shrink it to fit this browser's storage, and see if it is dark
+  const note=t=>$('eNote').textContent=t,i=new Image(),u=URL.createObjectURL(file);note('Adding the logo.');
+  i.onload=()=>{URL.revokeObjectURL(u);const iw=i.naturalWidth||600,ih=i.naturalHeight||300,z=Math.min(1,1200/Math.max(iw,ih)),a=mk(iw*z,ih*z),k=a.getContext('2d',{willReadFrequently:true});k.drawImage(i,0,0,a.width,a.height);
+    const d=k.getImageData(0,0,a.width,a.height).data;let x0=a.width,y0=a.height,x1=-1,y1=-1,sum=0,n=0;for(let y=0;y<a.height;y++)for(let x=0;x<a.width;x++){const p=(y*a.width+x)*4;if(d[p+3]>24){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);sum+=d[p]*.3+d[p+1]*.59+d[p+2]*.11;n++}}
+    if(!n)return note('That picture is completely see-through. Choose another file.');
+    const w=x1-x0+1,h=y1-y0+1,f=Math.min(1,640/w,240/h),c=mk(w*f,h*f);c.getContext('2d').drawImage(a,x0,y0,w,h,0,0,c.width,c.height);ev.plate=n<w*h*.97&&sum/n<120;ev.logo=c.toDataURL('image/png');if(ev.logo.length>4e5)ev.logo=c.toDataURL('image/webp',.85);
+    saveEv();brand();note(store.get('event',{}).logo===ev.logo?'Logo added. It is on the start page now.':'The logo shows now, but this browser has no room to remember it. Clear old results and try again.')};
+  i.onerror=()=>{URL.revokeObjectURL(u);note('That picture could not be opened. Use a PNG or JPG.')};i.src=u}
+function openEvent(){leaveDemo();G.state='menu';back='menu';show('settings');$('tEvent').hidden=false;tab('event')}
+function fillEvent(){$('eOn').checked=ev.on;$('eName').value=ev.name;$('ePrize').value=ev.prize;$('eIdle').value=ev.idle;$('eMode').value=ev.mode;drawLen();$('eNote').textContent='';LB.staff=false;brand()}
 
 // The booth looks after itself: a demo plays when nobody is there, then the scores, then the demo again.
 let idleAt=performance.now(),demo=null;const poke=()=>{idleAt=performance.now()};
@@ -1499,7 +1508,7 @@ function padStatus(l){                              // who is connected, and wha
   if(key===padSeen)return;padSeen=key;$('padHelp').hidden=t.length>0;$('bSwap').hidden=t.length<2;
   $('padList').replaceChildren(...t.map(q=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span'),p=document.createElement('span');b.textContent=q[0];s.textContent=q[1]+(q[3]?'. '+q[3]:'');p.className='press';p.textContent=q[2]||'Press anything to test';p.classList.toggle('lit',!!q[2]);d.append(b,p,s);return d}))}
 let setTab='game';
-function tab(k){setTab=k;hear=null;padSeen='';if(k!=='sound')stopTest();document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===k));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==k);if(k==='keys')drawMap(who_);if(k==='pad'){drawMap('pad');say('pad','')}}
+function tab(k){setTab=k;hear=null;padSeen='';if(k!=='sound')stopTest();document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===k));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==k);if(k==='keys')drawMap(who_);if(k==='pad'){drawMap('pad');say('pad','')}if(k==='event')fillEvent();}
 
 // ---------------------------------------------------------------- input
 const kd={};
@@ -1543,7 +1552,7 @@ function gamepad(){
     else if(performance.now()>(G.lock||0)){const el=document.activeElement,range=el?.type==='range';if(hit('up')||hit('toL')&&!range)nav(-1);if(hit('down')||hit('toR')&&!range)nav(1);
       if(range&&(hit('toL')||hit('toR'))){hit('toL')?el.stepDown():el.stepUp();el.dispatchEvent(new Event('input',{bubbles:true}))}
       if(hit('ok'))(focusables().includes(el)?el:focusables()[0])?.click();
-      if(hit('no')){const back_=['bBack','bResume','bModesX','bLobbyX','bBkX','bBoardX','bEventX'].map($).find(e=>e.offsetParent!==null||e.getClientRects().length);back_?.click()}
+      if(hit('no')){const back_=['bBack','bResume','bModesX','bLobbyX','bBkX','bBoardX'].map($).find(e=>e.offsetParent!==null||e.getClientRects().length);back_?.click()}
       if(hit('start')){if(!$('pause').hidden)resume();else{const f=focusables();($('modes').hidden&&f.find(e=>e.classList.contains('go'))||f.find(e=>e.tagName==='BUTTON'))?.click()}}}
     if(hit('mute')&&$('settings').hidden)mute(!A.muted)}
 }
@@ -1552,7 +1561,7 @@ function nav(d){const f=focusables(),i=f.indexOf(document.activeElement);f[mod(i
 
 // ---------------------------------------------------------------- screens
 function show(id){                                 // one screen at a time; the HUD stays under the pause screen
-  if(id==='hud'&&DUEL)id='duelHud';document.activeElement?.blur?.();for(const q of['hud','duelHud','menu','foot','pause','settings','over','board','count','modes','lobby','hand','win','bracket','eventp','attract','clap'])$(q).hidden=!(q===id||q==='foot'&&id==='menu'||q===(DUEL?'duelHud':'hud')&&id==='pause');const p=$(id);if(p.classList.contains('panel'))p.scrollTop=0}
+  if(id==='hud'&&DUEL)id='duelHud';document.activeElement?.blur?.();for(const q of['hud','duelHud','menu','foot','pause','settings','over','board','count','modes','lobby','hand','win','bracket','attract','clap'])$(q).hidden=!(q===id||q==='foot'&&id==='menu'||q===(DUEL?'duelHud':'hud')&&id==='pause');const p=$(id);if(p.classList.contains('panel'))p.scrollTop=0}
 function menu(){if(DUEL)endDuel();match=null;LB.staff=false;G.state='menu';brand();show('menu');layout();if(dev==='pad')$('bStart').focus({preventScroll:true})}
 function pause(){if(G.state!=='play'||G.dead)return;G.state='pause';G.held=false;show('pause');
   $('keys').textContent=DUEL?`Top player. ${howTo('top')}. Bottom player. ${howTo('low')}.`:dev==='touch'?'Tap to jump, swipe down to slide, swipe sideways to change lane.':(dev==='pad'?howTo('pad')+'. The stick changes lane.':howTo('solo')+', sound: '+keyName(ctl.solo.mute[0])+'.');$('gateHelp').hidden=!G.hasDash;$('bResume').focus()}
@@ -1571,8 +1580,8 @@ function over(){
 let back='menu';
 const click=(id,f)=>$(id).addEventListener('click',f);
 click('bStart',()=>startMode(evOn()?ev.mode:'free'));click('bAgain',()=>{if(evOn()){LB.me='';if(['relay','duel','bracket'].includes(ev.mode))return startMode(ev.mode)}again()});click('bMenu',menu);click('bPause',pause);click('bResume',resume);click('bQuit',()=>{if(DUEL){const m=match;endDuel();if(m)return drawBracket();return menu()}G.why='Run ended';G.by='';over()});click('bMute',()=>{mute(!A.muted);$('bMute').blur()});
-for(const [b,f] of[['bSet0','menu'],['bSet1','pause'],['eSet','eventp']])click(b,()=>{back=f;show('settings');tab(setTab);$('setTabs').querySelector('[aria-pressed=true]').focus()});
-click('bBack',()=>{stopTest();hear=null;show(back);$({menu:'bSet0',pause:'bSet1',eventp:'eSet'}[back]).focus()});
+for(const [b,f] of[['bSet0','menu'],['bSet1','pause']])click(b,()=>{back=f;show('settings');$('tEvent').hidden=f==='pause';tab(f==='pause'&&setTab==='event'?'game':setTab);$('setTabs').querySelector('[aria-pressed=true]').focus()});
+click('bBack',()=>{stopTest();hear=null;LB.staff=false;if(back==='menu'){menu();$(evOn()?'bStart':'bSet0').focus()}else{show(back);$('bSet1').focus()}});
 $('setTabs').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(b)tab(b.dataset.set)});
 const keyWho=k=>{who_=k;hear=null;document.querySelectorAll('[data-kw]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kw===k));$('keyNote').textContent='';drawMap(k)};keyWho('solo');$('keyWho').addEventListener('click',e=>{const b=e.target.closest('[data-kw]');if(b)keyWho(b.dataset.kw)});
 $('nameForm').addEventListener('submit',e=>{e.preventDefault();saveScore()});
@@ -1584,7 +1593,7 @@ const drawModes=()=>$('modeCards').innerHTML=Object.entries(MODES).map(([k,m])=>
 $('modeCards').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)startMode(b.dataset.m)});
 $('eMode').innerHTML=Object.entries(MODES).map(([k,m])=>`<option value="${k}">${m.name}</option>`).join('');
 const showModes=()=>{G.state='menu';drawModes();show('modes');if(dev==='pad')$('modeCards').querySelector('button').focus()};
-click('bModes',showModes);click('bModesX',menu);click('bEvent',openEvent);click('bEventX',menu);
+click('bModes',showModes);click('bModesX',menu);
 click('bGo',()=>lobbyFor==='bracket'?bracketGo():lobbyGo());$('lForm').addEventListener('submit',e=>e.preventDefault());
 click('bLobbyX',()=>match?drawBracket():evOn()?menu():showModes());click('bHand',takeOver);click('dPause',pause);
 click('bWinNext',()=>{if(performance.now()<G.lock)return;if($('bWinNext').textContent==='Show bracket')return drawBracket();if(evOn()&&!match){duelNames=['Player 1','Player 2'];return openLobby('duel')}startDuel()});click('bWinX',menu);
@@ -1602,14 +1611,14 @@ function setLen(t){const k=timeKey(ev.mode),was=lengthOf(k);ev.time={...ev.time,
 $('eLen').addEventListener('change',e=>{if(e.target.value==='own'){drawLen(true);$('eSec').select();return}setLen(+e.target.value);drawLen()});
 $('eSec').addEventListener('change',e=>{const t=clamp(Math.round(+e.target.value)||90,15,3600);e.target.value=t;setLen(t)});
 $('eMode').addEventListener('change',e=>{ev.mode=e.target.value;saveEv();brand();drawLen()});$('eIdle').addEventListener('change',e=>{ev.idle=clamp(+e.target.value||25,10,300);e.target.value=ev.idle;saveEv()});
-$('eLogo').addEventListener('change',e=>{const f=e.target.files[0];if(f)setLogo(f);e.target.value=''});click('eNoLogo',()=>{ev.logo='';saveEv();brand();$('eNote').textContent='Logo removed.'});
-// Full screen: from the start screen, the pause screen or Event setup. Phones that lack it can use Add to Home Screen.
+$('eLogo').addEventListener('change',e=>{const f=e.target.files[0];if(f)setLogo(f);e.target.value=''});click('ePick',()=>$('eLogo').click());click('eNoLogo',()=>{ev.logo='';ev.plate=false;saveEv();brand();$('eNote').textContent='Logo removed.'});
+// Full screen: from the start screen, the pause screen or Settings, Event. Phones that lack it can use Add to Home Screen.
 const isFull=()=>!!document.fullscreenElement,fullUI=()=>{const no=!document.fullscreenEnabled;$('bFull').hidden=no||isFull();$('bFull2').hidden=$('eFull').hidden=no;for(const b of['bFull2','eFull'])$(b).textContent=isFull()?'Leave full screen':'Full screen'};
 async function full(){try{await(isFull()?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'}))}catch(e){$('eNote').textContent=$('keys').textContent='This browser would not go full screen. Press F11 instead.'}}
 for(const b of['bFull','bFull2','eFull'])click(b,full);document.addEventListener('fullscreenchange',fullUI);fullUI();
 click('eScores',()=>{LB.staff=true;LB.tab=Object.keys(TABS).find(k=>TABS[k][1]===ev.mode)||'sprint';$('slotB').append($('scores'));drawBoard();show('board')});click('eCsv',exportCsv);
 sure('eClear',()=>{if(fbOn())fbDrop(LOG);LOG=[];store.set('log',LOG);$('eNote').textContent='All results on this device were cleared.'});
-if(fbOK){const c=store.get('firebase',null);if(FIREBASE_CONFIG)FB.cfg=FIREBASE_CONFIG;else if(c?.apiKey&&c.projectId)FB.cfg=c;fbSay('off','')}else{for(const q of['fSetup','fGo','fRules'])$(q).hidden=true;$('fNo').hidden=false}
+if(FIREBASE_CONFIG)$('fRules').hidden=true;if(fbOK){const c=store.get('firebase',null);if(FIREBASE_CONFIG)FB.cfg=FIREBASE_CONFIG;else if(c?.apiKey&&c.projectId)FB.cfg=c;fbSay('off','')}else{for(const q of['fSetup','fGo','fRules'])$(q).hidden=true;$('fNo').hidden=false}
 click('fGo',()=>fbOn()?fbStart():fbConnect());sure('fOff',()=>{$('fGo').textContent='Connect';fbDisconnect()});
 click('fRules',async()=>{try{await navigator.clipboard.writeText(RULES);$('fState').textContent='Rules copied. Paste them into Firestore, under Rules, and publish.'}catch(e){$('fState').textContent='The browser blocked copying. Use the firestore.rules file instead.'}});
 {let h;const b=$('menu').querySelector('.brand');b.addEventListener('pointerdown',()=>{clearTimeout(h);h=setTimeout(openEvent,2000)});for(const q of['pointerup','pointerleave','pointercancel'])b.addEventListener(q,()=>clearTimeout(h))}
