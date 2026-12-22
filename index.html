@@ -504,8 +504,8 @@ for(const [k,m] of Object.entries({CRA:{y:'s'},CRY:{y:'v',Y:'p',o:'v'},LOG:{y:'s
 const C=PAL;
 const CLOTH={
   trail:{sky:'#5A2838',sun:'#6B3140',far:'#4E2231',tree:'#451D2B',leaf:'#24584C',leaf2:'#1D4A41',top:'#2F7A62',soil:'#21161B',hem:'#2B6B57',next:'#6F2B3F'},
-  river:{bank:'#164851',bank2:'#1A515A',lane:'#2C6E79',lane2:'#327783',gap:'#205A64',rim:'#4C939C',next:'#2F8D99'},
-  bridge:{bank:'#22483B',bank2:'#285143',lane:'#6B4E3B',lane2:'#745744',gap:'#3C2B22',rim:'#9A7A5C',next:'#B98A3A'}};
+  river:{bank:'#153A2B',floor:'#1B4632',mud:'#5B4A35',wood:'#3A2C22',green:['#235840','#2C6A49','#397B52'],lane:'#2C6E79',lane2:'#327783',gap:'#205A64',rim:'#8FA878',next:'#2F8D99'},
+  bridge:{bank:'#10291F',floor:'#143326',mud:'#2A3A2C',wood:'#2B221B',green:['#1A4231','#205039','#285F43'],lane:'#6B4E3B',lane2:'#745744',gap:'#3C2B22',rim:'#9A7A5C',next:'#B98A3A'}};
 const ROSE='#C9626D',BONE='#FBF3E2',INK='#1C1518',EDGE={avoid:BONE,loot:'#33210A',me:BONE,shield:'#8FE0D3'};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 function spr(txt,o={}){                            // text -> grid of bead colours
@@ -564,10 +564,10 @@ const RUN={
 for(const r of Object.values(RUN)){r.spr={};for(const c of'rb'){const o={scarf:c};r.spr[c]={a:r.a.map(t=>spr(t,o)),b:backs(r.b,o),s:r.s?spr(r.s,o):null}}}
 
 // ---------------------------------------------------------------- canvas and layout
-let W=160,H=90,U=8,OY=0,g=null,L={};                    // screen size in bead units, and device pixels per unit
+let lite=0,W=160,H=90,U=8,OY=0,g=null,L={};                    // screen size in bead units, and device pixels per unit
 const cv=$('cv');g=cv.getContext('2d',{alpha:false});
 function layout(){
-  const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);if(DUEL){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';duelLayout(w,h,dpr);document.body.className=dev==='touch'?'touch':'';return}
+  const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,lite>1?1:2);if(DUEL){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';duelLayout(w,h,dpr);document.body.className=dev==='touch'?'touch':'';return}
   const tall=w<h*.85,low=!tall&&h<520;
   const n=tall?w/Math.max(60,Math.min(84,100*w/h)):h/(low?62:90);U=n*dpr;W=w/n;H=h/n;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';
   const bar=tall?98:low?46:64,top=bar/n;document.documentElement.style.setProperty('--bar',bar+'px');
@@ -901,9 +901,33 @@ function cues(X){
    far above the screen, so the lanes stay wide and things stay large all the way up. */
 const zs=d=>1/(1+d*DZ),ys=s=>L.hy+(L.py-L.hy)*s,xs=(u,s)=>L.cx+u*L.lane*s;
 function tileAt(c,u0,u1,d0,d1){const a=zs(Math.max(d0,-1.6)),b=zs(d1);fill(c,[[xs(u0,a),ys(a)],[xs(u0,b),ys(b)],[xs(u1,b),ys(b)],[xs(u1,a),ys(a)]])}
+/* The rainforest on both sides. Flat shapes in close greens with no outline, so it reads as scenery, and every plant
+   stands outside the lanes. Each is drawn once as a path, 1 unit = 1 bead, with its foot at 0,0. */
+const PLANTS=(()=>{const P=(...a)=>{const p=new Path2D();a.forEach(q=>q.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y)));return p},blob=(...a)=>{const p=new Path2D();for(const [x,y,q] of a){p.moveTo(x+q,y);p.arc(x,y,q,0,7)}return p};
+  const frond=(a,l,w)=>{const c=Math.cos(a),n=Math.sin(a),at=(u,v)=>[c*u-n*v,n*u+c*v+u*u*.018];return[at(0,0),at(l*.35,-w),at(l*.75,-w*.7),at(l,0),at(l*.72,w*.5),at(l*.35,w*.6)]};
+  const fan=(as,l,w,dy=0)=>P(...as.map(a=>frond(a*Math.PI/180,l,w).map(([x,y])=>[x,y+dy])));
+  return[
+    {w:11,trunk:P([[-1.3,0],[1.3,0],[.8,-16],[-.8,-16]]),part:[blob([-5.5,-16,5.5],[5.5,-16,5.5],[0,-14,5.5]),blob([-3.5,-21,5.5],[4,-21,5]),blob([-.5,-25.5,4.5])]},              // broad tree
+    {w:11,trunk:P([[-1,0],[1,0],[.7,-20],[-.7,-20]]),part:[fan([165,15,140,40],11,1.9,-20),fan([-170,-10,-145,-35],11,1.8,-20),fan([-115,-65,-90],8.5,1.6,-20)]},                      // palm
+    {w:8.5,trunk:null,part:[fan([-172,-8,-155,-25],9,1.7),fan([-138,-42,-120,-60],9.5,1.7),fan([-100,-80],8.5,1.5)]},                                                                  // fern
+    {w:9,trunk:null,part:[blob([-5,-3,4],[5,-3,4],[0,-4,5]),blob([-2.5,-7,3.6],[3.4,-6.5,3]),blob([-1,-10,2.2])]}]})();                                                                // bush
+let soft=null;
+function forest(beat,T,far){                       // on a slow computer it is painted small, then enlarged in one go
+  if(lite<1)return plants(beat,T,far);
+  const u=lite>1?2.2:3.2,w=Math.ceil(W*u),h=Math.ceil(H*u),was=g,U_=U;if(!soft||soft.width!==w||soft.height!==h)soft=mk(w,h);
+  const at=(DUEL?G!==G1:0)+Math.floor(beat*(lite>1?14:24))/1e3;
+  if(soft.at!==at||soft.k!==T){soft.at=at;soft.k=T;g=soft.getContext('2d',{alpha:false});U=u;g.setTransform(u,0,0,u,0,0);plants(beat,T,far);U=U_;g=was}
+  g.imageSmoothingQuality='low';g.drawImage(soft,0,0,W,H);g.imageSmoothingQuality='high'}
+function plants(beat,T,far){
+  for(const sd of[-1,1]){const a=zs(-1.6),b=zs(far),X=sd<0?0:W;fill(T.floor,[[xs(sd*1.62,a),ys(a)],[xs(sd*1.62,b),ys(b)],[X,ys(b)],[X,ys(a)]])}
+  tileAt(T.mud,-1.8,1.8,-1.6,far);
+  for(let i=Math.floor((beat+far+.6)*1.6);i>=(beat-2.2)*1.6;i--)for(const sd of[-1,1]){                     // far to near, about three rows every two beats
+    const s=zs(i/1.6-beat);let x=1.84*L.lane;for(let q=0;q<(lite?3:4);q++){const h=hash(i*13+q*7+(sd>0?501:0)),k=q===0?h<.55?2:3:h<.38?0:h<.68?1:h<.86?2:3,p=PLANTS[k],f=(L.tall?.8:1)*(.82+hash(i*5+q+sd*31)*.4)*(q?1.08:.9);
+      x+=p.w*f;const X=L.cx+sd*x*s,Y=ys(s);x+=p.w*f*.45;if(sd<0?X+p.w*f*s<0:X-p.w*f*s>W)break;if(Y-30*f*s>H||Y<L.top-2)continue;
+      const m=f*s;g.save();g.translate(X,Y);g.scale(m*sd,m);if(p.trunk){g.fillStyle=T.wood;g.fill(p.trunk)}p.part.forEach((c,j)=>{g.fillStyle=T.green[j];g.fill(c)});g.restore()}}}
 function sceneLanes(beat,kind){
   const T=CLOTH[kind],river=kind==='river',far=4.4,back=-1.6,flow=opt.calm?0:1;box(T.bank,0,0,W,H);
-  for(let n=Math.floor(beat+far);n>=beat-2;n--)for(const sd of[-1,1]){const s=zs(n-beat);for(let q=0;q<4;q++)loz(T.bank2,xs(sd*(2.35+q*1.1+(n%2?.35:0)),s),ys(s),L.lane*.34*s)}
+  forest(beat,T,far);
   tileAt(T.rim,-1.66,1.66,back,far);tileAt(T.gap,-1.58,1.58,back,far);
   for(const u of[-1,0,1])tileAt(T.lane,u-.46,u+.46,back,far);
   if(flow)for(let n=Math.floor(beat+far);n>=beat-1.6;n--)for(const u of[-1,0,1])tileAt(T.lane2,u-.46,u+.46,n-beat-.09,n-beat+.09);
@@ -1482,8 +1506,12 @@ function advance(dt){                              // move the world on by dt se
   G.clk+=dt;for(let left=dt*G.bpm/60;left>1e-6;){const q=Math.min(left,.025);G.beat+=q;physics(q);hunt(q);collide();if(G.dead)return;left-=q}
   while(G.scoreBeat<G.beat){G.scoreBeat++;if(G.scoreBeat>0)G.score+=4}course();G.ents=G.ents.filter(e=>(e.r1||e.a)>G.beat-1.6);
 }
+/* Keep it smooth on any computer: if frames stay slow for a second and a half of play, simplify the scenery, then the
+   resolution. The rules and timing do not change, only the drawing. */
+let slowFor=0,seen=0;
+function pace(ms){if(!['play','demo'].includes(G.state)||ms>1500||ms<=0){seen=0;return}if(++seen<8)return;slowFor=clamp(slowFor+(ms>26?ms:-ms*.7),0,1600);if(slowFor>=1500&&lite<2){lite++;slowFor=0;seen=0;layout()}}
 function frame(t){
-  watch();
+  if(last)pace(t-last);watch();
   requestAnimationFrame(frame);const dt=last?Math.min((t-last)/1000,.05):0;last=t;gamepad();
   if(G.state==='demo')return demoFrame(dt),render(dt);
   if(DUEL&&G.state==='play')return duelFrame(dt);if(DUEL&&(G.state==='pause'||G.state==='count'))return duelDraw(0);
@@ -1500,7 +1528,7 @@ function render(dt){
   particles(dt);g.setTransform(U,0,0,U,0,OY);if(G.mode==='crowd')crowdBeat();if(G.trans)transition(dt);if(DUEL)return duelBar();topBar();hud();
 }
 mute(!!store.get('mute',false));who(opt.who);menu();if(fbOn()){forget();fbStart()}
-if(location.hash==='#dev')window.dev={get G(){return G},get DUEL(){return DUEL},lengthOf,clock,spell,hornbill,beadSheet,get LOG(){return LOG},FB,results,forget,fbClean,parseConfig,get bk(){return bk},ev,press,pilot,use,startMode,startDuel,addLog,localBoard,newBracket,nextMatch,setWinner,champion,act,L:()=>L,newRun,roof,advance,opt,collide,over,A,render,LB,drawBoard,nextSnap};
+if(location.hash==='#dev')window.dev={get G(){return G},get DUEL(){return DUEL},get lite(){return lite},set lite(v){lite=v;layout()},lengthOf,clock,spell,hornbill,beadSheet,get LOG(){return LOG},FB,results,forget,fbClean,parseConfig,get bk(){return bk},ev,press,pilot,use,startMode,startDuel,addLog,localBoard,newBracket,nextMatch,setWinner,champion,act,L:()=>L,newRun,roof,advance,opt,collide,over,A,render,LB,drawBoard,nextSnap};
 requestAnimationFrame(frame);
 }
 </script>
