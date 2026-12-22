@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jungle Explorer</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jungle Explorer"><meta name="theme-color" content="#1C1518">
 <meta name="claude:search" content="An endless runner inspired by Sarawak beadwork: beaded patches of explorers, crocodiles and bats run across plain coloured cloth. Jump, slide, dash and flip gravity on the beat, switching between a side-scrolling jungle trail and a three-lane river or bridge. Playing in time builds the music. Eight ways to play for events: 90-second sprint, two-player duel, crocodile survival, relay, crowd beat and a knockout bracket, with a self-running booth screen. Players put their names on a shared leaderboard. Keyboard, touch and controller. A rhythm runner like the dinosaur game crossed with a lane runner.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&display=swap">
 <style>
@@ -85,7 +87,11 @@ input:focus-visible{outline:3px solid var(--y);outline-offset:3px}
   <div id="runners" role="group" aria-label="Choose a runner"></div>
   <div class="row"><button class="go" id="bStart">Start run</button><button id="bDaily">Today's pattern</button><button id="bModes">More games</button><button id="bBoard">Leaderboard</button><button id="bSet0">Settings</button></div>
 </div>
-<div id="foot" hidden></div>
+<style>
+#bFull{position:fixed;right:18px;top:18px;clip-path:none;background:var(--deep);display:flex;align-items:center;gap:10px;padding:8px 16px}#bFull svg{width:22px;height:22px}
+.tall #bFull span{display:none}.tall #bFull{right:12px;top:auto;bottom:calc(var(--menuh,50vh) + 12px);padding:8px 13px}
+</style>
+<div id="foot" hidden><button id="bFull" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Full screen</span></button></div>
 
 <style>
 .panel{position:fixed;inset:0;background:var(--k);overflow:auto;padding:max(26px,5vh) max(20px,6vw)}
@@ -128,7 +134,7 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
 </style>
 <div id="pause" class="panel" hidden><div>
   <h2>Paused</h2>
-  <div class="row"><button class="go" id="bResume">Keep running</button><button id="bSet1">Settings</button><button id="bQuit">End run</button></div>
+  <div class="row"><button class="go" id="bResume">Keep running</button><button id="bSet1">Settings</button><button id="bFull2" hidden>Full screen</button><button id="bQuit">End run</button></div>
   <p id="keys"></p>
 </div></div>
 
@@ -1009,7 +1015,7 @@ function hornbill(){                               // drawn as shapes once, then
   return {w:104,h:100,b,im:new Map()};
 }
 function drawMenu(t){
-  bird??=hornbill();name1??=lettering('JUNGLE','w');name2??=lettering('EXPLORER','w');const {tall,low}=L,mh=$('menu').offsetHeight/L.n;
+  bird??=hornbill();name1??=lettering('JUNGLE','w');name2??=lettering('EXPLORER','w');const {tall,low}=L,mh=$('menu').offsetHeight/L.n;if(tall)document.documentElement.style.setProperty('--menuh',$('menu').offsetHeight+'px');
   box('#17616A',0,0,W,H);const floor=tall?H-mh:H,cx=tall?W*.52:W*.76,cy=floor*(tall?.6:.52),R=tall?W*.56:Math.min(H*.62,W*.34);loz('#1C6F79',cx,cy,R);loz('#17616A',cx,cy,R*.8);loz('#1C6F79',cx,cy,R*.72);
   const f=tall?Math.min(.74*W/104,(floor-27*W/70)/92):low?.5:Math.min(.92*H/100,W*.5/104),bx=tall?W*.52:low?W*.81:W*.77,by=floor+(tall?1:3)*f;put(bird,bx,by+(opt.calm?0:Math.sin(t/900)*.5),f);
   const q=tall?W*.86/name2.w:Math.min(W*.42/name2.w,low?.95:1.3),x=tall?W/2:(L.low?26:Math.max(40,innerWidth*.05))/L.n+name2.w*q/2,y=tall?7:low?5:9;
@@ -1388,7 +1394,7 @@ function gamepad(){
     else if(performance.now()>(G.lock||0)){if(hit('up')||hit('left'))nav(-1);if(hit('down')||hit('right'))nav(1);if(hit('ok'))(focusables().includes(document.activeElement)?document.activeElement:focusables()[0])?.click();if(hit('start')){if(!$('pause').hidden)resume();else{const f=focusables();($('modes').hidden&&f.find(e=>e.classList.contains('go'))||f.find(e=>e.tagName==='BUTTON'))?.click()}}}
     if(hit('back'))mute(!A.muted)}
 }
-const focusables=()=>{const r=[...document.querySelectorAll('.panel')].find(e=>!e.hidden);const q=r?[...r.querySelectorAll('button,input,select,textarea')]:[...$('menu').querySelectorAll('.row button'),...$('runners').querySelectorAll('button')];return q.filter(e=>e.offsetParent!==null||e.getClientRects().length)};
+const focusables=()=>{const r=[...document.querySelectorAll('.panel')].find(e=>!e.hidden);const q=r?[...r.querySelectorAll('button,input,select,textarea')]:[...$('menu').querySelectorAll('.row button'),$('bFull'),...$('runners').querySelectorAll('button')];return q.filter(e=>e.offsetParent!==null||e.getClientRects().length)};
 function nav(d){const f=focusables(),i=f.indexOf(document.activeElement);f[mod(i<0?0:i+d,f.length)]?.focus()}
 
 // ---------------------------------------------------------------- screens
@@ -1434,7 +1440,10 @@ $('eOn').addEventListener('change',e=>{ev.on=e.target.checked;saveEv();brand()})
 for(const [id,k] of[['eName','name'],['ePrize','prize']])$(id).addEventListener('input',e=>{ev[k]=e.target.value.trim();saveEv();brand()});
 $('eMode').addEventListener('change',e=>{ev.mode=e.target.value;saveEv();brand()});$('eIdle').addEventListener('change',e=>{ev.idle=clamp(+e.target.value||25,10,300);e.target.value=ev.idle;saveEv()});
 $('eLogo').addEventListener('change',e=>{const f=e.target.files[0];if(f)setLogo(f);e.target.value=''});click('eNoLogo',()=>{ev.logo='';saveEv();brand();$('eNote').textContent='Logo removed.'});
-$('eFull').hidden=!document.fullscreenEnabled;click('eFull',()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{$('eNote').textContent='This browser would not go full screen. Press F11 instead.'})});
+// Full screen: from the start screen, the pause screen or Event setup. Phones that lack it can use Add to Home Screen.
+const isFull=()=>!!document.fullscreenElement,fullUI=()=>{const no=!document.fullscreenEnabled;$('bFull').hidden=no||isFull();$('bFull2').hidden=$('eFull').hidden=no;for(const b of['bFull2','eFull'])$(b).textContent=isFull()?'Leave full screen':'Full screen'};
+async function full(){try{await(isFull()?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'}))}catch(e){$('eNote').textContent=$('keys').textContent='This browser would not go full screen. Press F11 instead.'}}
+for(const b of['bFull','bFull2','eFull'])click(b,full);document.addEventListener('fullscreenchange',fullUI);fullUI();
 click('eScores',()=>{LB.staff=true;LB.tab=Object.keys(TABS).find(k=>TABS[k][1]===ev.mode)||'sprint';$('slotB').append($('scores'));drawBoard();show('board')});click('eCsv',exportCsv);
 sure('eClear',()=>{if(fbOn())fbDrop(LOG);LOG=[];store.set('log',LOG);$('eNote').textContent='All results on this device were cleared.'});
 if(fbOK){const c=store.get('firebase',null);if(FIREBASE_CONFIG)FB.cfg=FIREBASE_CONFIG;else if(c?.apiKey&&c.projectId)FB.cfg=c;fbSay('off','')}else{for(const q of['fSetup','fGo','fRules'])$(q).hidden=true;$('fNo').hidden=false}
@@ -1479,7 +1488,7 @@ function render(dt){
   particles(dt);g.setTransform(U,0,0,U,0,OY);if(G.mode==='crowd')crowdBeat();if(G.trans)transition(dt);if(DUEL)return duelBar();topBar();hud();
 }
 mute(!!store.get('mute',false));who(opt.who);menu();if(fbOn()){forget();fbStart()}
-if(location.hash==='#dev')window.dev={get G(){return G},get DUEL(){return DUEL},get LOG(){return LOG},FB,results,forget,fbClean,parseConfig,get bk(){return bk},ev,press,pilot,use,startMode,startDuel,addLog,localBoard,newBracket,nextMatch,setWinner,champion,act,L:()=>L,newRun,roof,advance,opt,collide,over,A,render,LB,drawBoard,nextSnap};
+if(location.hash==='#dev')window.dev={get G(){return G},get DUEL(){return DUEL},hornbill,beadSheet,get LOG(){return LOG},FB,results,forget,fbClean,parseConfig,get bk(){return bk},ev,press,pilot,use,startMode,startDuel,addLog,localBoard,newBracket,nextMatch,setWinner,champion,act,L:()=>L,newRun,roof,advance,opt,collide,over,A,render,LB,drawBoard,nextSnap};
 requestAnimationFrame(frame);
 }
 </script>
