@@ -184,7 +184,7 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
     <dl id="oStats"></dl>
     <form id="nameForm" autocomplete="off"><label for="pname">Your name</label><input id="pname" type="text" maxlength="14" spellcheck="false" enterkeyhint="done"><button id="bName">Save score</button></form>
     <p id="oNote" role="status"></p>
-    <div class="row"><button class="go" id="bAgain">Run again</button><button id="bMenu">Change runner</button><button id="bShow" aria-pressed="false">Leaderboard</button></div>
+    <div class="row"><button class="go" id="bAgain">Run again</button><button id="bMenu">Home</button><button id="bShow" aria-pressed="false">Leaderboard</button></div>
     <p id="again">Space or A starts again straight away</p>
   </div>
   <div id="side"><canvas id="poster" aria-hidden="true"></canvas><div id="slotO"><section id="scores" aria-label="Leaderboard">
@@ -1565,7 +1565,7 @@ function over(){
   $('oWhy').textContent=G.why;beadNumber($('oScore'),fmt(s),'y');$('oBest').hidden=!nb;
   $('oStats').innerHTML=(G.mode==='survival'?[['Snaps dodged',G.dodges],['Loot',G.loot],['Longest streak','x'+G.top]]:[['Loot',G.loot],['Smashed',G.smash],['Longest streak','x'+G.top],MODES[G.mode]?.crash?['Crashes',G.falls]:['View changes',G.k]]).map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');flipSide(false);
   $('oNote').textContent=fbOn()?'Your name and score are deleted after 24 hours.':'';$('pname').value=G.mode==='relay'?relayTeam.name:evOn()?'':LB.me;LB.saved=false;$('bName').disabled=false;$('bName').textContent='Save score';$('nameForm').hidden=s<1;$('nameForm').querySelector('label').textContent=G.mode==='relay'?'Team name':'Your name';
-  $('bAgain').textContent=evOn()?'Next player':'Run again';$('bMenu').textContent=evOn()?'Start screen':'Change runner';
+  $('bAgain').textContent=evOn()?'Next player':'Run again';
   $('slotO').append($('scores'));drawBoard();
   show('over');$('over').scrollTop=0;drawPoster();if(dev==='pad')$('bAgain').focus({preventScroll:true})}
 let back='menu';
