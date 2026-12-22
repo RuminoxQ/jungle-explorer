@@ -19,3 +19,7 @@ Scores are kept in Cloud Firestore and expire 24 hours after they are saved. Any
 `firestore.rules` is a copy of the rules that protect the database. Changing it here does not change the live rules: paste it into Firestore, under Rules, and publish.
 
 The Firebase settings in `index.html` are public by design. Never add a service account key to this repository.
+
+## Credits
+
+Lettering: Gabarito, Copyright 2023 The Gabarito Project Authors, under the SIL Open Font License 1.1 (https://scripts.sil.org/OFL). It is built into `index.html`.
