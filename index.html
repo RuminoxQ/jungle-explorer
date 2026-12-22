@@ -179,14 +179,15 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
   </section>
   <section data-pane="event" id="eventPane" hidden>
     <form id="eForm" class="fields" autocomplete="off">
-      <div class="set"><label for="eOn">Event screen</label><input type="checkbox" id="eOn"><small>Shows only the main game on the start page, plays a demo when nobody is there, and keeps a separate leaderboard for this event.</small></div>
+      <div class="set"><label for="eOn">Event screen</label><input type="checkbox" id="eOn"><small>Shows only the main game on the start page and keeps a separate leaderboard for this event.</small></div>
+      <div class="set"><label for="eDemo">Play a demo when nobody is playing</label><input type="checkbox" id="eDemo"><small>When the start page is left alone, the game plays itself and shows the top scores. Off: the start page stays as it is.</small></div>
       <div class="two">
         <label>Event name<input id="eName" maxlength="40"></label>
         <label>Prize or message<input id="ePrize" maxlength="70"></label>
         <label>Main game<select id="eMode"></select></label>
         <label><span id="eLenFor">Session length</span><select id="eLen"></select></label>
         <label id="eOwn" hidden>Length in seconds<input id="eSec" type="number" min="15" max="3600" step="5" inputmode="numeric"></label>
-        <label>Seconds before the demo starts<input id="eIdle" type="number" min="10" max="300" step="5"></label>
+        <label id="eIdleBox">Seconds before the demo starts<input id="eIdle" type="number" min="10" max="300" step="5"></label>
       </div>
     </form>
     <div class="set"><b class="lab_">Logo</b><span class="row"><input id="eLogo" type="file" accept="image/*" hidden><button id="ePick">Choose logo</button><button id="eNoLogo">Remove</button></span>
@@ -1382,7 +1383,7 @@ for(const k in TOKENS)S[k]=TOKENS[k]();S.vine=vineSprite();Object.assign(S,{cro:
    Entry: n name, s best score, r runner, d day of the last daily run, ds its score, dr its runner. */
 const LB={docs:new Map(),mine:store.get('pending',[]),db:null,uid:null,owner:false,state:window.claude?.use?'wait':'local',tab:'all',me:store.get('name','')};
 const cleanName=t=>String(t??'').normalize('NFC').replace(/[\p{C}]/gu,'').replace(/\s+/g,' ').trim().slice(0,14);
-const ev={on:false,name:'',prize:'',logo:'',mode:'sprint',idle:25,...store.get('event',{})},saveEv=()=>store.set('event',ev),evOn=()=>ev.on;
+const ev={on:false,demo:false,name:'',prize:'',logo:'',mode:'sprint',idle:25,...store.get('event',{})},saveEv=()=>store.set('event',ev),evOn=()=>ev.on;
 /* RUDE NAMES. English, Malay and the Chinese and Tamil insults common in Malaysia. The list is lightly scrambled so it is
    not sitting in the page as plain text. Clear words are caught anywhere in a name, even spaced out or with numbers for
    letters. Short ones only count as a whole word, so names such as Hassan, Rapeah and Babitha are fine. */
@@ -1667,7 +1668,7 @@ function setLogo(file){                            // trim empty edges, shrink i
     saveEv();brand();note(store.get('event',{}).logo===ev.logo?'Logo added. It is on the start page and in the game now.':'The logo shows now, but this browser has no room to remember it. Clear old results and try again.')};
   i.onerror=()=>{URL.revokeObjectURL(u);note('That picture could not be opened. Use a PNG or JPG.')};i.src=u}
 function openEvent(){leaveDemo();G.state='menu';back='menu';show('settings');$('tEvent').hidden=false;tab('event')}
-function fillEvent(){$('eOn').checked=ev.on;$('eName').value=ev.name;$('ePrize').value=ev.prize;$('eIdle').value=ev.idle;$('eBlock').value=ev.block||'';$('eMode').value=ev.mode;drawLen();$('eNote').textContent='';LB.staff=false;brand()}
+function fillEvent(){$('eOn').checked=ev.on;$('eName').value=ev.name;$('ePrize').value=ev.prize;$('eIdle').value=ev.idle;$('eDemo').checked=ev.demo;$('eIdleBox').hidden=!ev.demo;$('eBlock').value=ev.block||'';$('eMode').value=ev.mode;drawLen();$('eNote').textContent='';LB.staff=false;brand()}
 
 // The booth looks after itself: a demo plays when nobody is there, then the scores, then the demo again.
 let idleAt=performance.now(),demo=null;const poke=()=>{idleAt=performance.now()};
@@ -1683,7 +1684,7 @@ function pilot(plan){                              // plays the signs, on the be
 }
 function watch(){                                  // every frame while an event is on
   if(!evOn()||demo)return;const idle=(performance.now()-idleAt)/1000;
-  if(G.state==='menu'&&!$('menu').hidden&&idle>ev.idle)startDemo();
+  if(G.state==='menu'&&!$('menu').hidden){if(ev.demo&&idle>ev.idle)startDemo()}
   else if((G.state==='over'||G.state==='win'&&!match)&&idle>Math.max(30,ev.idle)||(G.state==='pause'||G.state==='hand'||G.state==='menu'&&(!$('lobby').hidden||!$('board').hidden&&!LB.staff))&&idle>90&&!match){LB.me='';menu();poke()}
 }
 function crowdBeat(){                              // big lozenges for the room to clap with
@@ -1840,6 +1841,7 @@ click('bWinNext',()=>{if(performance.now()<G.lock)return;if($('bWinNext').textCo
 click('bNext',()=>{match=nextMatch();openLobby('duel')});for(const [b,k] of[['bGiveA','a'],['bGiveB','b']])sure(b,()=>{const m=nextMatch();if(m)setWinner(m,m[k]);drawBracket()});
 click('bBkX',()=>evOn()?menu():showModes());sure('bBkNew',()=>{bk=null;saveBk();openBracket()});
 $('eForm').addEventListener('submit',e=>e.preventDefault());
+$('eDemo').addEventListener('change',e=>{ev.demo=e.target.checked;$('eIdleBox').hidden=!ev.demo;saveEv()});
 $('eOn').addEventListener('change',e=>{ev.on=e.target.checked;saveEv();brand()});
 $('eBlock').addEventListener('input',e=>{ev.block=e.target.value;saveEv()});
 for(const [id,k] of[['eName','name'],['ePrize','prize']])$(id).addEventListener('input',e=>{ev[k]=e.target.value.trim();saveEv();brand()});
