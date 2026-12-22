@@ -68,24 +68,23 @@ input:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 </div>
 
 <style>
-#menu{position:fixed;left:max(40px,5vw);bottom:max(34px,5vh);width:min(650px,54vw);display:grid;gap:20px}
-#menu .row button{padding-inline:20px}#menu .row .go{padding-inline:34px}
-#menu p{font-size:22px;font-weight:700;line-height:1.3;max-width:26em}
-#runners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#runners button{clip-path:none;padding:10px 8px 12px;display:grid;justify-items:center;gap:4px;background:var(--deep);font-size:17px;align-content:start}
-#runners button[aria-pressed=true]{background:var(--w)}
-#runners canvas{height:92px;width:auto;display:block}#runners small{font-size:14px;font-weight:500;line-height:1.25;opacity:.92}
-.tall #menu{left:0;right:0;bottom:0;width:auto;padding:16px 16px 18px;gap:14px}.tall #menu p{font-size:18px}
-.tall #menu .row{gap:8px}.tall #menu .go{flex:1 1 100%}.tall #menu .row button:not(.go){flex:1 1 auto;padding:8px 14px;font-size:clamp(14px,4vw,18px);white-space:nowrap}
-.tall #runners canvas{height:74px}.tall #runners button{font-size:15px}.tall #runners small{font-size:13px}
-.low #menu{left:26px;bottom:14px;width:auto;gap:10px}.low #menu p,.low #runners small{display:none}.low #runners canvas{height:44px}.low #runners button{grid-template-columns:auto 1fr;align-items:center;padding:4px 12px;min-height:54px}
-.low #runners{width:min(500px,60vw)}.low #menu .row button{padding-inline:16px;font-size:16px}.low #menu .row .go{font-size:20px;min-height:50px}
+/* The start screen is the jungle itself. The runners are painted on the ground line, inside the empty top of each button. */
+#menu{position:fixed;inset:auto 0 0;padding:0 max(40px,5vw) max(24px,3.4vh);display:grid;gap:clamp(14px,2.6vh,24px);justify-items:start}
+#runners{--rh:clamp(140px,21vh,250px);display:grid;grid-template-columns:repeat(3,clamp(160px,17vw,250px));gap:6px}
+#runners button{clip-path:none;background:none!important;color:var(--w)!important;padding:0 6px;display:grid;grid-template-rows:var(--rh) auto auto;justify-items:center;align-content:start;gap:3px;text-decoration:none!important}
+#runners b{grid-row:2;font-size:19px;line-height:1.15;padding:6px 18px 8px;margin-top:20px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
+#runners [aria-pressed=true] b{background:var(--w);color:var(--k)}#runners button:hover:not([aria-pressed=true]) b{background:var(--dim)}#runners button:focus-visible b{background:#fff;color:#000;text-decoration:underline}
+#runners small{grid-row:3;font-size:15.5px;font-weight:500;line-height:1.25;color:var(--soft)}
+#menu .row .go{padding-inline:44px}#menu .row button{padding-inline:22px}#tagline{font-size:18px;color:var(--soft);margin-left:14px;max-width:22em;line-height:1.25}
+#menu .brand{position:fixed;left:max(40px,5vw);top:var(--tb,200px)}
+.tall #menu{padding:0 14px 16px;gap:14px;justify-items:stretch}.tall #runners{--rh:104px;grid-template-columns:repeat(3,minmax(0,1fr))}.tall #runners b{font-size:16px;padding-inline:10px;margin-top:16px}.tall #runners small{font-size:14px}
+.tall #menu .row{gap:8px}.tall #menu .go{flex:1 1 100%}.tall #menu .row button:not(.go){flex:1 1 auto;padding:8px 14px;font-size:clamp(14px,4vw,18px);white-space:nowrap}.tall #tagline,.low #tagline{display:none}.tall #menu .brand{left:14px}
+.low #menu{padding:0 26px 12px;gap:8px}.low #runners{--rh:84px;grid-template-columns:repeat(3,150px)}.low #runners small{display:none}.low #runners b{font-size:16px;margin-top:12px;padding-block:3px 5px}.low #menu .row button{padding-inline:16px;font-size:16px}.low #menu .row .go{font-size:20px;min-height:50px}.low #menu .brand{left:var(--tr,400px);top:14px;padding:6px 12px 8px;max-width:calc(100vw - var(--tr,400px) - 190px)}.low #menu .brand b{font-size:18px}.low #menu .brand small{font-size:14px}
 </style>
 <div id="menu" hidden>
   <div class="brand" data-brand hidden></div>
-  <p id="tagline">Move on the beat to build the music. Then put your name on the leaderboard.</p>
   <div id="runners" role="group" aria-label="Choose a runner"></div>
-  <div class="row"><button class="go" id="bStart">Start run</button><button id="bModes">More games</button><button id="bBoard">Leaderboard</button><button id="bSet0">Settings</button></div>
+  <div class="row"><button class="go" id="bStart">Start run</button><button id="bModes">More games</button><button id="bBoard">Leaderboard</button><button id="bSet0">Settings</button><p id="tagline">Move on the beat to build the music.</p></div>
 </div>
 <style>
 #bFull{position:fixed;right:18px;top:18px;clip-path:none;background:var(--deep);display:flex;align-items:center;gap:10px;padding:8px 16px}#bFull svg{width:22px;height:22px}
@@ -136,6 +135,7 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
   <h2>Paused</h2>
   <div class="row"><button class="go" id="bResume">Keep running</button><button id="bSet1">Settings</button><button id="bFull2" hidden>Full screen</button><button id="bQuit">End run</button></div>
   <p id="keys"></p>
+  <p id="gateHelp" hidden>Coloured gates: your scarf must match. Each dash swaps it between red and blue.</p>
 </div></div>
 
 <div id="settings" class="panel" hidden><div>
@@ -507,6 +507,22 @@ const CLOTH={
   river:{bank:'#153A2B',floor:'#1B4632',mud:'#5B4A35',wood:'#3A2C22',green:['#235840','#2C6A49','#397B52'],lane:'#2C6E79',lane2:'#327783',gap:'#205A64',rim:'#8FA878',next:'#2F8D99'},
   bridge:{bank:'#10291F',floor:'#143326',mud:'#2A3A2C',wood:'#2B221B',green:['#1A4231','#205039','#285F43'],lane:'#6B4E3B',lane2:'#745744',gap:'#3C2B22',rim:'#9A7A5C',next:'#B98A3A'}};
 const ROSE='#C9626D',BONE='#FBF3E2',INK='#1C1518',EDGE={avoid:BONE,loot:'#33210A',me:BONE,shield:'#8FE0D3'};
+/* DAY AND NIGHT. Each view has a day, dusk and night cloth. tone() blends them for a moment in the cycle, u from 0 to 1:
+   day, sunset, night, sunrise. Only scenery changes: patches, rose zones and signs keep their colours at every hour. */
+const HOURS={
+  trail:[{sky:'#3C868C',sun:'#8CC6B6',far:'#33777C',tree:'#296663',leaf:'#2B7550',leaf2:'#256647',top:'#43A06A',soil:'#2A1D19',hem:'#2B6B57'},{},
+    {sky:'#17203F',sun:'#CBD5EC',far:'#1D294D',tree:'#121A34',leaf:'#1A4144',leaf2:'#143439',top:'#2A6B60',soil:'#14101A',hem:'#1D4B49'}],
+  river:[{},{bank:'#28402F',floor:'#30493A',mud:'#5E4338',wood:'#33231F',green:['#3B5B45','#4B6E4F','#68855A'],lane:'#57607E',lane2:'#626C8B',gap:'#454C68',rim:'#C49A7C'},
+    {bank:'#0E2527',floor:'#12302F',mud:'#2E3140',wood:'#1D1A22',green:['#173B37','#1E4842','#28584F'],lane:'#234468',lane2:'#2A4F76',gap:'#193352',rim:'#6C8CA6'}],
+  bridge:[{bank:'#1B4631',floor:'#215239',mud:'#4A4733',wood:'#35291F',green:['#2A6646','#357753','#438862'],lane:'#7C5C46',lane2:'#876651',gap:'#463327'},{bank:'#22352A',floor:'#293F32',mud:'#4A3732',wood:'#2A1E1C',green:['#334F3D','#425F47','#597350'],lane:'#7A5250',lane2:'#865C59',gap:'#442B2C',rim:'#C2917A'},
+    {bank:'#0B1C1F',floor:'#0F2627',mud:'#232734',wood:'#17151C',green:['#132F2F','#193B39','#224A46'],lane:'#4B3E4C',lane2:'#564858',gap:'#292130',rim:'#7F7F9C'}]};
+const blend=(a,b,t)=>Array.isArray(a)?a.map((q,i)=>blend(q,b[i],t)):'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+const tones=new Map();
+function tone(view,u){
+  const q=Math.floor((((u%1)+1)%1)*240),key=view+q;let o=tones.get(key);if(o)return o;u=q/240;
+  const [i,j,t]=u<.36?[0,0,0]:u<.44?[0,1,(u-.36)/.08]:u<.48?[1,1,0]:u<.56?[1,2,(u-.48)/.08]:u<.88?[2,2,0]:u<.94?[2,1,(u-.88)/.06]:[1,0,(u-.94)/.06],base=CLOTH[view],a={...base,...HOURS[view][i]},b={...base,...HOURS[view][j]};
+  o={u,night:i===2||j===2?i===j?1:i===2?1-t:t:0};for(const k in base)o[k]=blend(a[k],b[k],t);tones.set(key,o);return o}
+const DAYLEN=70,hour=()=>Math.max(0,G.clk-G.lead)/(G.time?clamp(G.time,30,DAYLEN):DAYLEN);      // one day lasts 70 seconds, or the whole session if that is shorter
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 function spr(txt,o={}){                            // text -> grid of bead colours
   let rows=txt.split('\n'),w=Math.max(...rows.map(r=>r.length));rows=rows.map(r=>r.padEnd(w,'.'));
@@ -840,10 +856,15 @@ function zig(c,y,amp,per,off,base){                // one long zigzag hem, point
   g.fillStyle=c;g.beginPath();g.moveTo(-per,base);for(let x=-per-mod(off,per);x<W+per*2;x+=per/2){const k=Math.round((x+mod(off,per))/(per/2));g.lineTo(x,y+(mod(k,2)?-amp:0))}g.lineTo(W+per*2,base);g.closePath();g.fill()}
 
 // ---------------------------------------------------------------- jungle trail
+// Stars, then the sun by day and the moon by night, each crossing the sky once
+function heavens(T,w,floor,top,R,at){                 // at: [x from, x to, highest y], for the start screen
+  if(T.night>0){g.globalAlpha=T.night*.8;for(let i=0;i<26;i++)loz('#6F7DAE',hash(i+7)*w,top+3+hash(i+71)*(floor-top)*.62,.35+hash(i+31)*.45);g.globalAlpha=1}
+  const orb=(p,moon)=>{if(p<=0||p>=1)return;const up=Math.sin(p*Math.PI),x=at?at[0]+(at[1]-at[0])*p:w*(.3+.55*p),y=at?at[2]+(1-up)*(floor-at[2])*.8:floor-R*.2-up*(floor-top-R*1.5)*.82;if(moon){g.fillStyle=T.sun;g.beginPath();g.arc(x,y,R*.62,0,7);g.fill();g.fillStyle=T.sky;g.beginPath();g.arc(x+R*.42,y-R*.2,R*.5,0,7);g.fill()}else{loz(T.sun,x,y,R);loz(T.sky,x,y,R*.66);loz(T.sun,x,y,R*.42)}};
+  orb((T.u<.5?T.u+.06:T.u-.94)/.58);orb((T.u-.5)/.44,true)}
 function sceneTrail(beat){
-  const T=CLOTH.trail,{top,gy,bpb}=L,sc=beat*bpb,X=b=>L.px+(b-beat)*bpb,roofY=gy-L.ceil,calm=opt.calm?0:1;
+  const T=tone('trail',hour()),{top,gy,bpb}=L,sc=beat*bpb,X=b=>L.px+(b-beat)*bpb,roofY=gy-L.ceil,calm=opt.calm?0:1;
   box(T.sky,0,0,W,H);
-  const R=Math.min(26,W*.24),sx=W*(L.tall?.56:.7),sy=gy-R*1.15;loz(T.sun,sx,sy,R);loz(T.sky,sx,sy,R*.62);loz(T.sun,sx,sy,R*.34);
+  heavens(T,W,gy,top,Math.min(20,W*.2));
   zig(T.far,gy-8,20,64,sc*.12*calm,gy);
   const o2=sc*.35*calm;for(let i=Math.floor((o2-20)/52);i*52<o2+W+20;i++){const x=i*52-o2+26,h=34+hash(i+99)*12;box(T.tree,x-1.3,gy-h,2.6,h);for(let k=0;k<3;k++){const y=gy-h+k*6.5,q=13-k*1.5;fill(T.tree,[[x,y-4],[x+q,y+3.5],[x+q-1,y+6],[x,y+.5],[x-q+1,y+6],[x-q,y+3.5]])}}
   zig(T.leaf2,gy-2,5,22,sc*.6*calm,gy);
@@ -924,9 +945,10 @@ function plants(beat,T,far){
   for(let i=Math.floor((beat+far+.6)*1.6);i>=(beat-2.2)*1.6;i--)for(const sd of[-1,1]){                     // far to near, about three rows every two beats
     const s=zs(i/1.6-beat);let x=1.84*L.lane;for(let q=0;q<(lite?3:4);q++){const h=hash(i*13+q*7+(sd>0?501:0)),k=q===0?h<.55?2:3:h<.38?0:h<.68?1:h<.86?2:3,p=PLANTS[k],f=(L.tall?.8:1)*(.82+hash(i*5+q+sd*31)*.4)*(q?1.08:.9);
       x+=p.w*f;const X=L.cx+sd*x*s,Y=ys(s);x+=p.w*f*.45;if(sd<0?X+p.w*f*s<0:X-p.w*f*s>W)break;if(Y-30*f*s>H||Y<L.top-2)continue;
-      const m=f*s;g.save();g.translate(X,Y);g.scale(m*sd,m);if(p.trunk){g.fillStyle=T.wood;g.fill(p.trunk)}p.part.forEach((c,j)=>{g.fillStyle=T.green[j];g.fill(c)});g.restore()}}}
+      const m=f*s;g.save();g.translate(X,Y);g.scale(m*sd,m);if(p.trunk){g.fillStyle=T.wood;g.fill(p.trunk)}p.part.forEach((c,j)=>{g.fillStyle=T.green[j];g.fill(c)});g.restore();
+      if(T.night>.2&&(i+q)%3===0){g.globalAlpha=T.night*(opt.calm?.6:.35+.35*Math.sin(beat*1.7+i*2+q));oval('#BFE8B0',X+Math.sin(i+beat*.4)*3*s,Y-(5+hash(i+q)*9)*m,.55*s+.15,.55*s+.15);g.globalAlpha=1}}}}
 function sceneLanes(beat,kind){
-  const T=CLOTH[kind],river=kind==='river',far=4.4,back=-1.6,flow=opt.calm?0:1;box(T.bank,0,0,W,H);
+  const T=tone(kind,hour()),river=kind==='river',far=4.4,back=-1.6,flow=opt.calm?0:1;box(T.bank,0,0,W,H);
   forest(beat,T,far);
   tileAt(T.rim,-1.66,1.66,back,far);tileAt(T.gap,-1.58,1.58,back,far);
   for(const u of[-1,0,1])tileAt(T.lane,u-.46,u+.46,back,far);
@@ -960,7 +982,7 @@ function hunter(beat){                             // a head low in the water, t
 function runner(beat){
   if(G.dead)return;const p=G.p,S_=side(),sp=G.who.spr[G.col],fr=mod(Math.floor(beat*4),2),ph=Math.abs(Math.sin(beat*Math.PI*2)),dash=dashing(),k=(beat-p.dash)/1.05,edge=G.shield?EDGE.shield:EDGE.me;
   const x=S_?L.px+(dash?5*Math.sin(clamp(k,0,1)*Math.PI):0):L.cx+p.lx*L.lane,flip=p.grav<0,floor=S_?L.gy:L.py,y=floor-p.h-(p.ground&&!sliding()?ph*1.1:0)*(flip?-1:1);
-  if(!flip)oval('rgba(28,21,24,.35)',x,floor+(S_?1:.4),7-Math.min(3,p.h*.12),1.6);
+  if(!flip){if(G.hasDash){oval(BONE,x,floor+(S_?1:.4),9.6,2.9);oval(C[G.col],x,floor+(S_?1:.4),8.8,2.3)}oval('rgba(28,21,24,.35)',x,floor+(S_?1:.4),7-Math.min(3,p.h*.12),1.6)}   // the plate shows your scarf colour
   if(dash){g.globalAlpha=.8;for(let i=1;i<4;i++){if(S_)box(C[G.col],x-9-i*6,y-5-i*3.6,8-i*1.6,1.6);else box(C[G.col],x-6+i*3,floor+2+i,1.4,8-i*1.5)}g.globalAlpha=1}
   if(G.beat>0&&G.beat<G.inv&&!G.trans&&G.state!=='demo')g.globalAlpha=opt.calm?.7:.55+.45*Math.cos(beat*Math.PI*4);
   const turn=S_?(dash?.14:p.ground?.03:clamp(-p.v*.0035,-.16,.16))*(flip?-1:1):(p.lane-p.lx)*.22;
@@ -1016,7 +1038,7 @@ function hud(){
 }
 let dev=matchMedia('(pointer: coarse)').matches?'touch':'key';
 const HT={croc:{key:'Crocodile! Change lane before it snaps',touch:'Crocodile! Swipe to another lane before it snaps',pad:'Crocodile! Change lane before it snaps'},jump:{key:'Press Space to jump',touch:'Tap to jump',pad:'Press A to jump'},slide:{key:'Press Down to slide',touch:'Swipe down to slide',pad:'Press B to slide'},lane:{key:'Left and Right change lane',touch:'Swipe sideways to change lane',pad:'Use the stick to change lane'},
-  dash:{key:'Press D to dash through crates',touch:'Tap Dash to smash crates',pad:'Press X to dash through crates'},gate:{key:'Each dash changes your scarf. Match the gate',touch:'Each dash changes your scarf. Match the gate',pad:'Each dash changes your scarf. Match the gate'},flip:{key:'Under the roof, press F to flip',touch:'Under the roof, tap Flip',pad:'Under the roof, press Y to flip'}};
+  dash:{key:'Press D to dash through crates',touch:'Tap Dash to smash crates',pad:'Press X to dash through crates'},gate:{key:'Match your scarf to the gate. D swaps red and blue',touch:'Match your scarf to the gate. Dash swaps red and blue',pad:'Match your scarf to the gate. X swaps red and blue'},flip:{key:'Under the roof, press F to flip',touch:'Under the roof, tap Flip',pad:'Under the roof, press Y to flip'}};
 const hintText=h=>HT[h][dev]+(opt.beat&&h!=='gate'&&h!=='croc'?', as the arrow reaches you':'');
 function toast(t){if(DUEL){G.msg={t,u:performance.now()+1300};return}$('toast').textContent=t;$('toast').hidden=false;G.toast=performance.now()+1300}
 const pop=t=>toast(t),placeDom=()=>layoutHud();
@@ -1040,13 +1062,27 @@ function hornbill(){                               // drawn as shapes once, then
   for(let i=0;i<b.length;i++)if(d[i*4+3]>120)b[i]=pal.reduce((a,p)=>{const e=(p[1]-d[i*4])**2+(p[2]-d[i*4+1])**2+(p[3]-d[i*4+2])**2;return e<a[0]?[e,p[0]]:a},[1e9,''])[1];
   return {w:104,h:100,b,im:new Map()};
 }
+// The scene behind the menu is painted in two layers, back and front, and only repainted when the light changes.
+let scene={};
+function menuScene(T,floor,ridge){
+  const key=[W,H,U,floor,ridge].map(q=>Math.round(q*20)).join()+T.u;if(scene.key===key)return scene;const was=g,F=tone('river',T.u),layer=f=>{const c=mk(W*U,H*U);g=c.getContext('2d');g.setTransform(U,0,0,U,0,0);f();return c};
+  const row=(y,step,f,cols,seed,x0=0,x1=W)=>{for(let i=0,x=x0;x<x1+step;i++,x+=step*(.75+hash(i+seed)*.5)){const k=hash(i*3+seed);const p=PLANTS[k<.45?0:k<.8?1:2],m=f*(.85+hash(i*5+seed)*.35);g.save();g.translate(x,y+1);g.scale(m*(i%2?1:-1),m);if(p.trunk){g.fillStyle=cols[3]||cols[0];g.fill(p.trunk)}p.part.forEach((c,j)=>{g.fillStyle=cols[j];g.fill(c)});g.restore()}};
+  const low_=(y,cols,seed,f=1)=>{for(let i=0,x=-4;x<W+8;i++,x+=9*f*(.7+hash(i+seed)*.7)){const p=PLANTS[hash(i*7+seed)<.5?2:3],m=f*(.7+hash(i+seed*3)*.5);g.save();g.translate(x,y+1);g.scale(m,m);p.part.forEach((c,j)=>{g.fillStyle=cols[j];g.fill(c)});g.restore()}};
+  const back=layer(()=>{box(T.sky,0,0,W,H);L.tall?heavens(T,W,ridge,0,7,[W*.8,W*.88,13]):heavens(T,W,ridge,0,L.low?9:13,[W*(L.low?.5:.54),W*(L.low?.56:.62),L.low?13:17]);zig(T.far,ridge-10,16,58,20,H);row(ridge-4,17,L.low?.95:1.35,[T.tree,T.tree,T.tree],11);low_(ridge-3,[T.leaf2,T.leaf2,T.leaf2],23,1.3);box(T.leaf2,0,ridge-3,W,H)});
+  const front=layer(()=>{low_(ridge,F.green,41,L.tall?.6:.72);if(ridge<floor-1){box(F.green[0],0,ridge,W,floor-ridge)}
+    box(T.soil,0,floor,W,H-floor);zig(T.top,floor+2,L.tall||L.low?-2.6:-3,9,3,floor-.2);box(T.top,0,floor-.2,W,2.4)});
+  g=was;scene={key,back,front};return scene}
 function drawMenu(t){
-  bird??=hornbill();name1??=lettering('JUNGLE','w');name2??=lettering('EXPLORER','w');const {tall,low}=L,mh=$('menu').offsetHeight/L.n;if(tall)document.documentElement.style.setProperty('--menuh',$('menu').offsetHeight+'px');
-  box('#17616A',0,0,W,H);const floor=tall?H-mh:H,cx=tall?W*.52:W*.76,cy=floor*(tall?.6:.52),R=tall?W*.56:Math.min(H*.62,W*.34);loz('#1C6F79',cx,cy,R);loz('#17616A',cx,cy,R*.8);loz('#1C6F79',cx,cy,R*.72);
-  const f=tall?Math.min(.74*W/104,(floor-27*W/70)/92):low?.5:Math.min(.92*H/100,W*.5/104),bx=tall?W*.52:low?W*.81:W*.77,by=floor+(tall?1:3)*f;put(bird,bx,by+(opt.calm?0:Math.sin(t/900)*.5),f);
-  const q=tall?W*.86/name2.w:Math.min(W*.42/name2.w,low?.95:1.3),x=tall?W/2:(L.low?26:Math.max(40,innerWidth*.05))/L.n+name2.w*q/2,y=tall?7:low?5:9;
+  bird??=hornbill();name1??=lettering('JUNGLE','w');name2??=lettering('EXPLORER','w');const {tall,low,n}=L,bs=[...document.querySelectorAll('[data-r]')],top=bs[0].getBoundingClientRect().top,rh=parseFloat(getComputedStyle(bs[0]).gridTemplateRows)||168,floor=(top+rh)/n;
+  const T=tone('trail',opt.calm?.1:Math.floor((.12+t/60000)*120)/120),ridge=tall?floor-rh/n-2:floor,q=tall?W*.86/name2.w:Math.min(W*.46/name2.w,low?.95:1.75,(floor-rh/n-8)/27),x=tall?W/2:Math.max(low?26:40,low?0:innerWidth*.05)/n+name2.w*q/2,y=tall?6:low?4:8;
+  const S_=menuScene(T,floor,ridge),blit=c=>{g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0);g.restore()};blit(S_.back);
+  // the hornbill rises from behind the bushes, always whole inside the screen
+  const y0=tall?y+24*q+1:low?13:9,f=Math.min((ridge+2-y0)/96,tall?W*.72/106:Math.min(W*.45,W-3-bs[2].getBoundingClientRect().right/n)/107),bx=tall?W*.45:W-55*f-2,sway=opt.calm?0:Math.sin(t/1100)*.5;if(f>.28)put(bird,bx,ridge+3*f+1+sway,f);blit(S_.front);
+  if(T.night>.1&&!opt.calm)for(let i=0;i<14;i++){g.globalAlpha=T.night*(.4+.4*Math.sin(t/500+i*2));oval('#BFE8B0',mod(hash(i+3)*W+Math.sin(t/2600+i)*5,W),ridge-2-hash(i+9)*16+Math.sin(t/1700+i*3)*1.5,.5,.5)}g.globalAlpha=1;
+  bs.forEach((b,i)=>{const c=b.getBoundingClientRect(),k=b.dataset.r,on=k===opt.who,R=RUN[k].spr.r,z=rh/n/26*(on?1.08:.86),X=(c.left+c.width/2)/n,beat=t/600,hop=on&&!opt.calm?Math.abs(Math.sin(beat*Math.PI))*2.2:0;
+    oval('rgba(20,14,18,.4)',X,floor+1,8*z,1.7*z);put(R.a[on&&!opt.calm?mod(Math.floor(t/150),2):0],X,floor+.6-hop,z,{edge:on?BONE:INK})});
   put(name1,x-(name2.w-name1.w)*q/2,y+9*q,q,{edge:INK});put(name2,x,y+21.5*q,q,{edge:INK});
-  if(tall)box(getComputedStyle(document.documentElement).getPropertyValue('--sea')||'#17616A',0,floor,W,H-floor);
+  const tb=Math.round((y+24.5*q)*n+14);if(scene.tb!==tb){scene.tb=tb;document.documentElement.style.setProperty('--tb',tb+'px');document.documentElement.style.setProperty('--tr',Math.round((x+name2.w*q/2)*n+16)+'px')}
 }
 
 
@@ -1430,7 +1466,7 @@ function show(id){                                 // one screen at a time; the 
   if(id==='hud'&&DUEL)id='duelHud';document.activeElement?.blur?.();for(const q of['hud','duelHud','menu','foot','pause','settings','over','board','count','modes','lobby','hand','win','bracket','eventp','attract','clap'])$(q).hidden=!(q===id||q==='foot'&&id==='menu'||q===(DUEL?'duelHud':'hud')&&id==='pause');const p=$(id);if(p.classList.contains('panel'))p.scrollTop=0}
 function menu(){if(DUEL)endDuel();match=null;LB.staff=false;G.state='menu';brand();show('menu');layout();if(dev==='pad')$('bStart').focus({preventScroll:true})}
 function pause(){if(G.state!=='play'||G.dead)return;G.state='pause';G.held=false;show('pause');
-  $('keys').textContent=DUEL?'Top: W, S, A, D and Q to dash. Bottom: arrows and Enter to dash.':dev==='pad'?'A jump, B slide, X dash, Y flip, stick to change lane.':dev==='touch'?'Tap to jump, swipe down to slide, swipe sideways to change lane.':'Space jump, Down slide, Left and Right change lane, D dash, F flip, M mute.';$('bResume').focus()}
+  $('keys').textContent=DUEL?'Top: W, S, A, D and Q to dash. Bottom: arrows and Enter to dash.':dev==='pad'?'A jump, B slide, X dash, Y flip, stick to change lane.':dev==='touch'?'Tap to jump, swipe down to slide, swipe sideways to change lane.':'Space jump, Down slide, Left and Right change lane, D dash, F flip, M mute.';$('gateHelp').hidden=!G.hasDash;$('bResume').focus()}
 let cd;function resume(){if(G.state!=='pause')return;show('hud');$('count').hidden=false;let n=3;clearInterval(cd);$('count').textContent=n;G.state='count';initAudio();
   cd=setInterval(()=>{n--;if(n>0){$('count').textContent=n;return}clearInterval(cd);$('count').hidden=true;G.state='play';last=0;A.D=null;A.next=Math.ceil(G.beat*4)},450)}
 const flipSide=on=>{$('over').classList.toggle('board',on);$('bShow').setAttribute('aria-pressed',on)};
@@ -1487,8 +1523,7 @@ click('fGo',()=>fbOn()?fbStart():fbConnect());sure('fOff',()=>{$('fGo').textCont
 click('fRules',async()=>{try{await navigator.clipboard.writeText(RULES);$('fState').textContent='Rules copied. Paste them into Firestore, under Rules, and publish.'}catch(e){$('fState').textContent='The browser blocked copying. Use the firestore.rules file instead.'}});
 {let h;const b=$('menu').querySelector('.brand');b.addEventListener('pointerdown',()=>{clearTimeout(h);h=setTimeout(openEvent,2000)});for(const q of['pointerup','pointerleave','pointercancel'])b.addEventListener(q,()=>clearTimeout(h))}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){LB.tab=b.dataset.tab;drawBoard();$('tabs').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}});
-$('runners').innerHTML=Object.entries(RUN).map(([k,r])=>`<button data-r="${k}"><canvas aria-hidden="true"></canvas>${r.name}<small>${r.trait}</small></button>`).join('');
-document.querySelectorAll('[data-r]').forEach(b=>picture(b.querySelector('canvas'),RUN[b.dataset.r].spr.r.a[0],16));
+$('runners').innerHTML=Object.entries(RUN).map(([k,r])=>`<button data-r="${k}"><b>${r.name}</b><small>${r.trait}</small></button>`).join('');
 function who(k){opt.who=k;saveOpt();document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===k));}
 $('runners').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)who(b.dataset.r)});
 for(const [id,k] of[['sCalm','calm'],['sBeat','beat'],['sAll','all']]){$(id).checked=opt[k];$(id).addEventListener('change',e=>{opt[k]=e.target.checked;saveOpt()})}
@@ -1528,7 +1563,7 @@ function render(dt){
   particles(dt);g.setTransform(U,0,0,U,0,OY);if(G.mode==='crowd')crowdBeat();if(G.trans)transition(dt);if(DUEL)return duelBar();topBar();hud();
 }
 mute(!!store.get('mute',false));who(opt.who);menu();if(fbOn()){forget();fbStart()}
-if(location.hash==='#dev')window.dev={get G(){return G},get DUEL(){return DUEL},get lite(){return lite},set lite(v){lite=v;layout()},lengthOf,clock,spell,hornbill,beadSheet,get LOG(){return LOG},FB,results,forget,fbClean,parseConfig,get bk(){return bk},ev,press,pilot,use,startMode,startDuel,addLog,localBoard,newBracket,nextMatch,setWinner,champion,act,L:()=>L,newRun,roof,advance,opt,collide,over,A,render,LB,drawBoard,nextSnap};
+if(location.hash==='#dev')window.dev={get G(){return G},get DUEL(){return DUEL},tone,menuAt:t=>{g.setTransform(U,0,0,U,0,OY);drawMenu(t)},get lite(){return lite},set lite(v){lite=v;layout()},lengthOf,clock,spell,hornbill,beadSheet,get LOG(){return LOG},FB,results,forget,fbClean,parseConfig,get bk(){return bk},ev,press,pilot,use,startMode,startDuel,addLog,localBoard,newBracket,nextMatch,setWinner,champion,act,L:()=>L,newRun,roof,advance,opt,collide,over,A,render,LB,drawBoard,nextSnap};
 requestAnimationFrame(frame);
 }
 </script>
