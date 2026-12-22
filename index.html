@@ -587,7 +587,11 @@ const M={mirror:true},S={log:spr(ART.LOG),pit:spr(ART.PIT,M),tot:spr(ART.TOT,M),
   tur:spr(ART.TUR.split('\n').slice(0,-1).join('\n'),M),bou:spr(ART.BOU),cra:spr(ART.CRA),cry:spr(ART.CRY),ban:spr(ART.BAN),coi:spr(ART.COI,M),shi:spr(ART.SHI,M),ido:spr(ART.IDO,M),
   hal:spr('...yyyyy...\n..ywwwkky..\n.ywwwwkkky.\nywwwwwkkkky\nywwwwwkkkky\nywwwwwkkkky\n.ywwwwkkky.\n..ywwwkky..\n...yyyyy...'),
   gr:gateSpr('r',20),gb:gateSpr('b',20),grT:gateSpr('r',40),gbT:gateSpr('b',40),
-  vine:spr(rowsOf(9,70,(x,y)=>y>66&&Math.abs(x-4)>70-y?'.':(x+(y>>1))%4===0?'e':y%7===3&&Math.abs(x-4)<2?'l':'g')),
+  vine:spr(rowsOf(17,72,(x,y)=>{const sw=2.1*Math.sin(y*.3),a=8+sw,b=8-sw,front=Math.cos(y*.3)>0,k=Math.floor(y/9),q=y%9,sd=k%2?1:-1,edge=8+sd*2.6;      // twisted stems, a leaf every nine rows
+    if(y>66){const t=y-66,c=8+Math.round(t*.5);return Math.abs(x-c)<=(t<3?1:0)?(t>4?'w':'e'):'.'}
+    const lx=(x-edge)*sd,ly=q-1-lx*.55;if(lx>=0&&lx<=5&&q<8&&Math.abs(ly-1)<=[1,1.6,2,1.6,1.1,.6][Math.round(lx)])return Math.abs(ly-1)<.55&&lx<4.6?'l':'g';
+    const A=Math.abs(x-a)<=1.05,B=Math.abs(x-b)<=.75;if(A&&(front||!B))return (y+x)%5===0?'d':'e';if(B)return'n';
+    if(q===6&&(x===Math.round(8-sd*3.6)||x===Math.round(8-sd*2.6)))return'w';return'.'})),
   branch:spr(rowsOf(84,8,(x,y)=>y<5?y===0?'o':y===4?'N':(x+y*5)%13===0?'N':'n':x%7<2&&y<8-(x%14<7?1:0)?'g':'.')),
   thorns:spr(rowsOf(21,17,(x,y)=>{const t=Math.floor(x/7),q=Math.abs(x%7-3),h=t===1?0:4;return y<h||q>(y-h)/(17-h)*3.6?'.':y>14?'r':'w'})),
   spike:spr('..w..\n..w..\n.www.\n.www.\nwwwww\nwwwww'),
@@ -891,16 +895,34 @@ function zig(c,y,amp,per,off,base){                // one long zigzag hem, point
 // Stars, then the sun by day and the moon by night, each crossing the sky once
 function heavens(T,w,floor,top,R,at){                 // at: [x from, x to, highest y], for the start screen
   if(T.night>0){g.globalAlpha=T.night*.8;for(let i=0;i<26;i++)loz('#6F7DAE',hash(i+7)*w,top+3+hash(i+71)*(floor-top)*.62,.35+hash(i+31)*.45);g.globalAlpha=1}
-  const orb=(p,moon)=>{if(p<=0||p>=1)return;const up=Math.sin(p*Math.PI),x=at?at[0]+(at[1]-at[0])*p:w*(.3+.55*p),y=at?at[2]+(1-up)*(floor-at[2])*.8:floor-R*.2-up*(floor-top-R*1.5)*.82;if(moon){g.fillStyle=T.sun;g.beginPath();g.arc(x,y,R*.62,0,7);g.fill();g.fillStyle=T.sky;g.beginPath();g.arc(x+R*.42,y-R*.2,R*.5,0,7);g.fill()}else{loz(T.sun,x,y,R);loz(T.sky,x,y,R*.66);loz(T.sun,x,y,R*.42)}};
+  const orb=(p,moon)=>{if(p<=0||p>=1)return;const up=Math.sin(p*Math.PI),x=at?at[0]+(at[1]-at[0])*p:w*(.3+.55*p),y=at?at[2]+(1-up)*(floor-at[2])*.8:floor-R*.2-up*(floor-top-R*1.5)*.82;if(moon){g.fillStyle=T.sun;g.beginPath();g.arc(x,y,R*.62,0,7);g.fill();g.fillStyle=T.sky;g.beginPath();g.arc(x+R*.42,y-R*.2,R*.5,0,7);g.fill()}else{g.globalAlpha=.28;oval(T.sun,x,y,R*.86,R*.86);g.globalAlpha=1;oval(T.sun,x,y,R*.6,R*.6)}};
   orb((T.u<.5?T.u+.06:T.u-.94)/.58);orb((T.u-.5)/.44,true)}
+/* The rainforest behind the trail, far to near, each layer sliding faster than the one behind it: a hazy canopy, slim
+   trunks, tall buttressed trees hung with lianas, then ferns. Close shades and no outlines, so it stays in the background. */
+const puffs=(c,a)=>{g.fillStyle=c;g.beginPath();for(const [x,y,q] of a){g.moveTo(x+q,y);g.arc(x,y,q,0,7)}g.fill()};
+const each_=(off,gap,pad,f)=>{for(let i=Math.floor((off-pad)/gap);i*gap<off+W+pad;i++)f(i,i*gap-off)};
+const between=(a,b,t)=>blend(a,b,t);
+function jungle(T,sc,top,gy){
+  const span=gy-top,far2=between(T.far,T.tree,.45);
+  const c=[];each_(sc*.08,9,14,(i,x)=>c.push([x+hash(i+3)*5,gy-Math.min(34,span*.5)-hash(i+17)*9,7+hash(i+5)*4]));puffs(T.far,c);box(T.far,0,gy-Math.min(34,span*.5)+2,W,span*.5);                 // hazy canopy
+  each_(sc*.16,19,10,(i,x)=>{const X_=x+hash(i+41)*9,w=.8+hash(i+43)*.9;fill(far2,[[X_-w,top],[X_+w,top],[X_+w*1.3,gy],[X_-w*1.3,gy]])});                                                            // slim trunks
+  const f=[];if(!lite)each_(sc*.16,11,12,(i,x)=>f.push([x+hash(i+61)*6,gy-7-hash(i+67)*8,6+hash(i+71)*4]));puffs(far2,f);
+  each_(sc*.34,46,30,(i,x)=>{                                                                          // tall trees
+    const X_=x+hash(i+99)*16,w=2+hash(i+101)*1.3,k=hash(i+103),lean=(hash(i+107)-.5)*3;
+    if(k<.24){g.save();g.translate(X_,gy);g.scale(k<.12?1.5:-1.5,1.5);g.fillStyle=T.tree;g.fill(PLANTS[1].trunk);PLANTS[1].part.forEach(p=>g.fill(p));g.restore();return}
+    g.fillStyle=T.tree;g.beginPath();g.moveTo(X_-w*3.1,gy);g.quadraticCurveTo(X_-w*1.1,gy-4,X_-w,gy-13);g.lineTo(X_-w*.8+lean,top);g.lineTo(X_+w*.8+lean,top);g.lineTo(X_+w,gy-13);g.quadraticCurveTo(X_+w*1.1,gy-4,X_+w*3.3,gy);g.fill();
+    const h=top+span*(.2+hash(i+109)*.12);g.strokeStyle=T.tree;g.lineWidth=w*.8;for(const d of[-1,1]){g.beginPath();g.moveTo(X_+lean*.5,h+13);g.quadraticCurveTo(X_+d*5,h+7,X_+d*11,h+1);g.stroke()}
+    puffs(T.tree,[[X_-11,h,6.5],[X_+11,h-1,6.5],[X_-4,h-6,7],[X_+5,h-7,7],[X_-17,h-4,5],[X_+17,h-5,5]]);
+    if(lite)return;                                                                                    // slow computers skip the lianas
+    g.lineWidth=.55;g.beginPath();g.moveTo(X_+15,h-2);g.quadraticCurveTo(X_+30,h+span*.3+hash(i+113)*6,X_+46,h-4);g.stroke();for(const q of[-13,13]){g.beginPath();g.moveTo(X_+q,h+3);g.quadraticCurveTo(X_+q+1.5,h+span*.2,X_+q-.5,h+span*(.26+hash(i+q)*.16));g.stroke()}});
+  each_(sc*.6,8.5,12,(i,x)=>{const p=PLANTS[hash(i+211)<.55?2:3],m=.62+hash(i+223)*.5;g.save();g.translate(x+hash(i+227)*4,gy+.6);g.scale(m*(i%2?1:-1),m);g.fillStyle=T.leaf2;p.part.forEach(q=>g.fill(q));g.restore()});    // ferns
+  const l=[];each_(sc*.7,6,10,(i,x)=>l.push([x+hash(i+307)*3,top+hash(i+311)*3.2,3.6+hash(i+313)*2.6]));puffs(T.leaf,l);                                                                             // leaves overhead
+  each_(sc*.7,23,10,(i,x)=>{if(hash(i+331)<.6){const X_=x+hash(i+337)*12;g.fillStyle=T.leaf;for(const d of[-1,0,1])fill(T.leaf,[[X_+d*1.6-.9,top+4],[X_+d*1.6+.9,top+4],[X_+d*3.4,top+9.5+hash(i+d)*3]])}})}
 function sceneTrail(beat){
   const T=tone('trail',hour()),{top,gy,bpb}=L,sc=beat*bpb,X=b=>L.px+(b-beat)*bpb,roofY=gy-L.ceil,calm=opt.calm?0:1;
   box(T.sky,0,0,W,H);
   heavens(T,W,gy,top,Math.min(20,W*.2));
-  zig(T.far,gy-8,20,64,sc*.12*calm,gy);
-  const o2=sc*.35*calm;for(let i=Math.floor((o2-20)/52);i*52<o2+W+20;i++){const x=i*52-o2+26,h=34+hash(i+99)*12;box(T.tree,x-1.3,gy-h,2.6,h);for(let k=0;k<3;k++){const y=gy-h+k*6.5,q=13-k*1.5;fill(T.tree,[[x,y-4],[x+q,y+3.5],[x+q-1,y+6],[x,y+.5],[x-q+1,y+6],[x-q,y+3.5]])}}
-  zig(T.leaf2,gy-2,5,22,sc*.6*calm,gy);
-  zig(T.leaf,top+1,-7,28,sc*.7*calm,top-9);
+  jungle(T,sc*calm,top,gy);
   for(const e of G.ents)if(e.t==='abyss'){const a=X(e.r0),b=X(e.r1);if(b<0||a>W)continue;box(T.leaf,a,top,b-a,roofY-top);box('#8A5A38',a,roofY-4,b-a,4);box('#A87148',a,roofY-4,b-a,1.2)}
   zones(X);
   box(T.soil,0,gy,W,H-gy);zig(T.top,gy+2,-5,12,sc,gy-.2);box(T.top,0,gy-.2,W,2.4);
@@ -915,8 +937,7 @@ function sceneTrail(beat){
 }
 function zones(X){                                 // the space each obstacle takes, in rose, before you reach it
   for(const e of G.ents){if(e.loot||e.done||e.t==='abyss'||e.t==='snap')continue;const x=X(e.a);if(x<-20||x>W+20)continue;const [h]=BOX[e.t],w=h+4.5;
-    if(e.need==='slide'){if(e.t==='bat'){g.globalAlpha=.34;box(ROSE,x-w,L.top,w*2,L.gy-10.5-L.top);g.globalAlpha=1}}
-    else if(e.t!=='gate')box(ROSE,x-w-2,L.gy-.2,w*2+4,2.6)}
+    if(e.need!=='slide'&&e.t!=='gate')box(ROSE,x-w-2,L.gy-.2,w*2+4,2.6)}
 }
 
 // ---------------------------------------------------------------- next-move signs
@@ -984,16 +1005,25 @@ function sceneLanes(beat,kind){
   forest(beat,T,far);
   tileAt(T.rim,-1.66,1.66,back,far);tileAt(T.gap,-1.58,1.58,back,far);
   for(const u of[-1,0,1])tileAt(T.lane,u-.46,u+.46,back,far);
-  if(flow)for(let n=Math.floor(beat+far);n>=beat-1.6;n--)for(const u of[-1,0,1])tileAt(T.lane2,u-.46,u+.46,n-beat-.09,n-beat+.09);
+  if(!river){for(let i=Math.floor((beat+far)*4);i>=(beat-1.6)*4;i--){const d=i/4-beat;for(const u of[-1,0,1]){if(hash(i*3+u)<.4)tileAt(T.lane2,u-.46,u+.46,d,d+.25);tileAt(T.gap,u-.46,u+.46,d-.014,d+.014)}}}
+  else if(flow)for(let n=Math.floor(beat+far);n>=beat-1.6;n--)for(const u of[-1,0,1])tileAt(T.lane2,u-.46,u+.46,n-beat-.09,n-beat+.09);
   const live=G.ents.filter(e=>!e.gone&&!e.loot&&!e.done&&e.a-beat<4.2&&e.a-beat>-.3);
   for(const e of live){if(e.t==='gate'||e.t==='branch'||e.t==='snap')continue;const d=e.a-beat;
-    tileAt(ROSE,e.ln-.46,e.ln+.46,d-.36,d+.36);if(e.t==='hole')tileAt(INK,e.ln-.38,e.ln+.38,d-.28,d+.28)}
+    tileAt(ROSE,e.ln-.46,e.ln+.46,d-.36,d+.36);if(e.t==='hole')snapped(e,d,T)}
   const sn=hunted()&&nextSnap();if(sn&&!sn.done&&beat>sn.c-.8)tileAt(ROSE,sn.ln-.46,sn.ln+.46,-1.6,.12);
   const mine=e=>e.wide||Math.abs(e.ln-G.p.lx)<.6,es=G.ents.filter(e=>!e.gone&&e.t!=='snap'&&e.t!=='hole'&&(!e.done||e.pass)&&e.a-beat<4.2&&e.a-beat>(mine(e)?-.12:e.loot?-.3:-1.1)).sort((a,b)=>b.a-a.a);
   let drawn=false;const me=()=>{cues(null);runner(beat);drawn=true};
   for(const e of es){if(!drawn&&e.a<beat)me();lanesEnt(e,beat)}if(!drawn)me();
   if(hunted())hunter(beat);
 }
+function snapped(e,d,T){                            // four boards broken through: splintered stubs, one plank left hanging
+  const P=(u,q)=>{const s=zs(Math.max(q,-1.6));return[xs(e.ln+u,s),ys(s)]},seed=Math.round(e.c)*7+e.ln*31,deep=blend(T.gap,INK,.75),pale=blend(T.lane2,'#E8C79A',.45);
+  fill(INK,[P(-.42,d-.3),P(-.42,d+.3),P(.42,d+.3),P(.42,d-.3)]);fill(deep,[P(-.42,d+.17),P(-.42,d+.3),P(.42,d+.3),P(.42,d+.17)]);
+  for(let i=0;i<4;i++){const a=d-.3+i*.15,b=a+.136;for(const sd of[-1,1]){const h=hash(seed+i*5+sd),len=.07+h*.13+(i===0||i===3?.05:0),tip=[0,.05,-.015,.065,.01].map((q,j)=>[sd*(.43-len-q*(.6+h)),a+(b-a)*j/4]);
+      fill(i%2?T.lane:T.lane2,[P(sd*.46,a),...tip.map(([u,q])=>P(u,q)),P(sd*.46,b)]);
+      g.strokeStyle=pale;g.lineWidth=.5*zs(d);g.lineJoin='round';g.beginPath();tip.forEach(([u,q],j)=>{const [x,y]=P(u,q);j?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+      const [nx,ny]=P(sd*.42,(a+b)/2);oval(INK,nx,ny,.45*zs(d),.4*zs(d))}}
+  const t=hash(seed)<.5?1:-1;fill(T.lane2,[P(-.2*t,d+.2),P(-.1*t,d+.25),P(.19*t,d-.13),P(.13*t,d-.1),P(.12*t,d-.19),P(.06*t,d-.13)]);fill(blend(T.lane,INK,.35),[P(-.2*t,d+.2),P(.06*t,d-.13),P(.045*t,d-.16),P(-.215*t,d+.165)])}
 function lanesEnt(e,beat){
   const d=e.a-beat,s=zs(d),x=xs(e.ln,s),y=ys(s),f=s*(L.tall?.95:1.12);g.globalAlpha=clamp((4.2-d)*2.5,0,1);
   if(e.loot){oval('rgba(28,21,24,.25)',x,y,4*f,1.3*f);put(S[e.t],x,y-Math.max(1.5,e.h*.85)*f,f,{edge:EDGE.loot})}
@@ -1653,7 +1683,7 @@ function advance(dt){                              // move the world on by dt se
 /* Keep it smooth on any computer: if frames stay slow for a second and a half of play, simplify the scenery, then the
    resolution. The rules and timing do not change, only the drawing. */
 let slowFor=0,seen=0;
-function pace(ms){if(!['play','demo'].includes(G.state)||ms>1500||ms<=0){seen=0;return}if(++seen<8)return;slowFor=clamp(slowFor+(ms>26?ms:-ms*.7),0,1600);if(slowFor>=1500&&lite<2){lite++;slowFor=0;seen=0;layout()}}
+function pace(ms){if(!['play','demo'].includes(G.state)||ms>1500||ms<=0){seen=0;return}if(++seen<8)return;slowFor=clamp(slowFor+(ms>23?ms:-ms*.7),0,1600);if(slowFor>=1500&&lite<2){lite++;slowFor=0;seen=0;layout()}}
 function frame(t){
   if(last)pace(t-last);watch();
   requestAnimationFrame(frame);const dt=last?Math.min((t-last)/1000,.05):0;last=t;gamepad();
