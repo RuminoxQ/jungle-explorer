@@ -138,13 +138,42 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
   <p id="gateHelp" hidden>Coloured gates: your scarf must match. Each dash swaps it between red and blue.</p>
 </div></div>
 
+<style>
+#settings>div{max-width:820px}#settings section{display:grid;gap:20px}#setTabs button{font-size:20px}
+.map{display:grid}.map>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 16px;align-items:center;border-top:3px solid var(--dim);padding:10px 0}.map b{font-size:20px}
+.map button{clip-path:none;min-width:52px;padding:8px 16px}.map button[aria-label^="Add"]{background:none;box-shadow:inset 0 0 0 3px var(--dim)}.map button.on{background:var(--y);color:var(--k)}.map button.rem{background:none;text-decoration:underline;text-underline-offset:4px}
+#keyNote,#padNote{min-height:1.4em;font-weight:700;color:var(--y)}
+#padList{display:grid;gap:8px}#padList div{background:var(--sea);padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px}#padList b{font-size:20px}#padList .press{font-weight:700;color:var(--soft)}#padList .press.lit{color:var(--y)}#padList span:last-child{grid-column:1/-1}
+@media(max-width:560px){.map>div{grid-template-columns:minmax(0,1fr)}#setTabs button{font-size:16px;padding-inline:16px}#padList div{grid-template-columns:minmax(0,1fr)}}
+</style>
 <div id="settings" class="panel" hidden><div>
   <h2>Settings</h2>
+  <div class="row" id="setTabs"><button data-set="game">Game</button><button data-set="sound">Sound</button><button data-set="keys">Keyboard</button><button data-set="pad">Controller</button></div>
+  <section data-pane="game">
   <div class="set"><label for="sCalm">Reduce shake and flashing</label><input type="checkbox" id="sCalm"><small>Steady screen, a plain fade when the view changes, no bursts of beads.</small></div>
   <div class="set"><label for="sBeat">Show the beat on screen</label><input type="checkbox" id="sBeat"><small>Lozenges with arrows run toward you and show the next move. Press when one reaches your feet. You can play with the sound off.</small></div>
-  <div class="set"><label for="sLag">Sound delay: <output id="oLag"></output></label><span class="row"><span id="pulse" aria-hidden="true"></span><input type="range" id="sLag" min="0" max="350" step="10"></span><small>For Bluetooth headphones. Play the test and move this until the tick lands with the flash.</small><span><button id="bTest">Play the test</button></span></div>
-  <div class="set"><label for="sVol">Music and sound</label><input type="range" id="sVol" min="0" max="100" step="5"></div>
   <div class="set"><label for="sAll">Start with every move</label><input type="checkbox" id="sAll"><small>Skips the step-by-step introduction in free runs.</small></div>
+  <div class="set"><label for="sDay">Keep it daytime</label><input type="checkbox" id="sDay"><small>Turns off sunset and night during a run.</small></div>
+  </section>
+  <section data-pane="sound" hidden>
+  <div class="set"><label for="sVol">Overall volume: <output id="oVol"></output></label><input type="range" id="sVol" min="0" max="100" step="5"></div>
+  <div class="set"><label for="sMus">Music: <output id="oMus"></output></label><input type="range" id="sMus" min="0" max="100" step="5"></div>
+  <div class="set"><label for="sFx">Effects: <output id="oFx"></output></label><input type="range" id="sFx" min="0" max="100" step="5"></div>
+  <div class="set"><label for="sLag">Sound delay: <output id="oLag"></output></label><span class="row"><span id="pulse" aria-hidden="true"></span><input type="range" id="sLag" min="0" max="350" step="10"></span><small>For Bluetooth headphones. Play the test and move this until the tick lands with the flash.</small><span><button id="bTest">Play the test</button></span></div>
+  </section>
+  <section data-pane="keys" hidden>
+    <div class="row" id="keyWho"><button data-kw="solo">One player</button><button data-kw="top">Duel, top player</button><button data-kw="low">Duel, bottom player</button></div>
+    <p>Choose a key to change it, or + to add another. Esc always pauses.</p><p id="keyNote" role="status"></p>
+    <div class="map" id="keyMap"></div><div class="row"><button id="bKeyReset">Reset all keys</button></div>
+  </section>
+  <section data-pane="pad" hidden>
+    <div id="padList"></div><p id="padHelp">No controller found yet. Connect one by USB or Bluetooth, then press any button on it. Browsers only see a controller after its first press.</p>
+    <div class="row"><button id="bSwap" hidden>Swap top and bottom</button></div>
+    <div class="set"><label for="sStick">How far to push the stick: <output id="oStick"></output></label><input type="range" id="sStick" min="30" max="85" step="5"><small>Lower reacts sooner. Raise it if the runner changes lane by itself.</small></div>
+    <div class="set"><label for="sRum">Vibration</label><input type="checkbox" id="sRum"><small>On crashes, smashed crates and crocodile snaps, if the controller and browser allow it.</small></div>
+    <p>Choose a button to change it, or + to add another. The stick always changes lane, and down slides.</p><p id="padNote" role="status"></p>
+    <div class="map" id="padMap"></div><div class="row"><button id="bPadReset">Reset all buttons</button></div>
+  </section>
   <div class="row"><button class="go" id="bBack">Done</button></div>
 </div></div>
 
@@ -237,7 +266,7 @@ body:not(.touch) #d1,body:not(.touch) #d2{display:none}
     <p id="fState" role="status"></p>
     <div class="row"><button id="fGo">Connect</button><button id="fRules">Copy security rules</button><button id="fOff" hidden>Disconnect</button></div>
   </section>
-  <div class="row"><button id="eNoLogo">Remove logo</button><button id="eFull">Full screen</button><button id="eScores">Manage scores</button><button id="eCsv">Export all results</button><button id="eClear">Clear results</button></div>
+  <div class="row"><button id="eNoLogo">Remove logo</button><button id="eFull">Full screen</button><button id="eSet">Settings</button><button id="eScores">Manage scores</button><button id="eCsv">Export all results</button><button id="eClear">Clear results</button></div>
   <p id="eNote" role="status"></p>
   <p class="how">Set the same session length on every screen, or scores will not be fair. Without Firebase, results are kept on this device only. During an event, hold the event name for two seconds, or press Shift and E, to come back here.</p>
   <div class="row"><button class="go" id="bEventX">Done</button></div>
@@ -522,7 +551,7 @@ function tone(view,u){
   const q=Math.floor((((u%1)+1)%1)*240),key=view+q;let o=tones.get(key);if(o)return o;u=q/240;
   const [i,j,t]=u<.36?[0,0,0]:u<.44?[0,1,(u-.36)/.08]:u<.48?[1,1,0]:u<.56?[1,2,(u-.48)/.08]:u<.88?[2,2,0]:u<.94?[2,1,(u-.88)/.06]:[1,0,(u-.94)/.06],base=CLOTH[view],a={...base,...HOURS[view][i]},b={...base,...HOURS[view][j]};
   o={u,night:i===2||j===2?i===j?1:i===2?1-t:t:0};for(const k in base)o[k]=blend(a[k],b[k],t);tones.set(key,o);return o}
-const DAYLEN=70,hour=()=>Math.max(0,G.clk-G.lead)/(G.time?clamp(G.time,30,DAYLEN):DAYLEN);      // one day lasts 70 seconds, or the whole session if that is shorter
+const DAYLEN=70,hour=()=>opt.day?.1:Math.max(0,G.clk-G.lead)/(G.time?clamp(G.time,30,DAYLEN):DAYLEN);      // one day lasts 70 seconds, or the whole session if that is shorter
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 function spr(txt,o={}){                            // text -> grid of bead colours
   let rows=txt.split('\n'),w=Math.max(...rows.map(r=>r.length));rows=rows.map(r=>r.padEnd(w,'.'));
@@ -608,7 +637,7 @@ const DRUM=['L..h..L.L.hh..h.','L..h.hL...L.h.hh'],GONG=[0,_,_,_,2,_,1,_,0,_,3,_
 function initAudio(){
   if(A.ctx){if(A.ctx.state!=='running')A.ctx.resume().catch(()=>{});return}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  try{const c=A.ctx=new AC(),sr=c.sampleRate;A.out=c.createGain();const comp=c.createDynamicsCompressor();A.out.connect(comp);comp.connect(c.destination);
+  try{const c=A.ctx=new AC(),sr=c.sampleRate;A.out=c.createGain();const comp=c.createDynamicsCompressor();A.out.connect(comp);comp.connect(c.destination);for(const q of['mus','fx']){A[q]=c.createGain();A[q].connect(A.out)}
     // plucked string (Karplus-Strong): a burst of noise circling a short delay line
     const n=Math.round(sr*1.3),b=c.createBuffer(1,n,sr),d=b.getChannelData(0),per=Math.round(sr/293.66),line=Float32Array.from({length:per},()=>Math.random()*2-1);
     for(let i=0,p=0;i<n;i++){const q=(p+1)%per;d[i]=line[p]*Math.min(1,(n-i)/2000);line[p]=(line[p]*.55+line[q]*.45)*.9965;p=q}
@@ -618,10 +647,11 @@ function initAudio(){
     A.gong=gb;const z=c.createBuffer(1,sr*.4|0,sr),zd=z.getChannelData(0);for(let i=0;i<zd.length;i++)zd[i]=Math.random()*2-1;A.noise=z;vol();c.resume().catch(()=>{});
   }catch(e){A.ctx=null}
 }
-const vol=()=>{if(A.ctx)A.out.gain.value=A.muted||demo?0:opt.vol/100*.65};
+let bus=null;                                       // music goes through its own volume, everything else is an effect
+const vol=()=>{if(A.ctx){A.out.gain.value=A.muted||demo?0:opt.vol/100*.65;A.mus.gain.value=opt.mus/100;A.fx.gain.value=opt.fx/100}};
 function buf(b,t,rate,g,dur,hp){if(!A.ctx)return;const s=A.ctx.createBufferSource(),v=A.ctx.createGain();s.buffer=b;s.playbackRate.value=rate;v.gain.setValueAtTime(g,t);if(dur)v.gain.exponentialRampToValueAtTime(.001,t+dur);
-  if(hp){const f=A.ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=hp;s.connect(f);f.connect(v)}else s.connect(v);v.connect(A.out);s.start(t);if(dur)s.stop(t+dur+.02)}
-function thump(t,f0,f1,g,dur){if(!A.ctx)return;const o=A.ctx.createOscillator(),v=A.ctx.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur*.6);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v);v.connect(A.out);o.start(t);o.stop(t+dur+.02)}
+  if(hp){const f=A.ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=hp;s.connect(f);f.connect(v)}else s.connect(v);v.connect(bus||A.fx);s.start(t);if(dur)s.stop(t+dur+.02)}
+function thump(t,f0,f1,g,dur){if(!A.ctx)return;const o=A.ctx.createOscillator(),v=A.ctx.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur*.6);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v);v.connect(bus||A.fx);o.start(t);o.stop(t+dur+.02)}
 const semi=n=>Math.pow(2,n/12),now=()=>A.ctx?A.ctx.currentTime:0;
 const pluck=(n,t,g,dur)=>buf(A.pluck,t,semi(n)*293.66/A.pluckHz,g,dur||.9);
 const sfx={
@@ -647,12 +677,12 @@ function step(n,t){
 function schedule(){
   if(!A.ctx||A.ctx.state!=='running')return;const lag=opt.lag/1000,raw=A.ctx.currentTime-G.clk;A.D=A.D===null||Math.abs(raw-A.D)>.08?raw:A.D+(raw-A.D)*.05;
   const spb=60/G.bpm,ahead=.16+lag;
-  while(A.next/4<=G.beat+ahead/spb){const t=G.clk+(A.next/4-G.beat)*spb+A.D-lag;if(t>A.ctx.currentTime-.02)step(A.next,Math.max(t,A.ctx.currentTime));A.next++}
+  while(A.next/4<=G.beat+ahead/spb){const t=G.clk+(A.next/4-G.beat)*spb+A.D-lag;if(t>A.ctx.currentTime-.02){bus=A.mus;step(A.next,Math.max(t,A.ctx.currentTime));bus=null}A.next++}
 }
 
 // ---------------------------------------------------------------- state
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('jungle.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('jungle.'+k,JSON.stringify(v))}catch(e){}}};
-const opt={calm:matchMedia('(prefers-reduced-motion: reduce)').matches,beat:true,lag:0,vol:80,all:false,who:'e',...store.get('opt',{})};
+const opt={calm:matchMedia('(prefers-reduced-motion: reduce)').matches,beat:true,lag:0,vol:80,mus:100,fx:100,stick:.55,rumble:true,swap:false,day:false,all:false,who:'e',...store.get('opt',{})};
 if(!RUN[opt.who])opt.who='e';
 let best=+store.get('best',0)||0;
 const saveOpt=()=>store.set('opt',opt);
@@ -842,7 +872,7 @@ function take(e){
       for(const q of G.ents)if(!q.loot&&!q.done&&q.t!=='abyss'&&q.t!=='snap'&&q.c>=a&&mod(Math.round(q.c),2)===1){if(q.noLoot){q.done=q.pass=true;q.gone=true}else{Object.assign(q,{t:'ban',loot:true,h:6,a:q.c+.5})}}}}
 }
 function die(why){G.why=why;G.dead=.001;sfx.crash();kick(5);burst(L.px,feet()-10,G.col,40);burst(L.px,feet()-10,'w',20)}
-const kick=n=>{if(!opt.calm)G.shake=Math.max(G.shake,n)};
+const kick=n=>{if(n>=2&&G.state!=='demo')rumble(n);if(!opt.calm)G.shake=Math.max(G.shake,n)};
 function burst(x,y,c,n,at){if(at!==undefined)x=at;else if(!side())x=L.cx+G.p.lx*L.lane;if(opt.calm)n=Math.min(3,n);for(let i=0;i<n&&G.parts.length<160;i++)G.parts.push({x,y,vx:(Math.random()-.5)*50,vy:-Math.random()*45-5,c:C[c],l:.4+Math.random()*.5})}
 const puff=()=>burst(L.px-4,feet(),side()?'n':viewOf(G.k)==='river'?'w':'o',5);
 
@@ -1037,14 +1067,11 @@ function hud(){
   if(G.toast&&performance.now()>G.toast){G.toast=0;$('toast').hidden=true}
 }
 let dev=matchMedia('(pointer: coarse)').matches?'touch':'key';
-const HT={croc:{key:'Crocodile! Change lane before it snaps',touch:'Crocodile! Swipe to another lane before it snaps',pad:'Crocodile! Change lane before it snaps'},jump:{key:'Press Space to jump',touch:'Tap to jump',pad:'Press A to jump'},slide:{key:'Press Down to slide',touch:'Swipe down to slide',pad:'Press B to slide'},lane:{key:'Left and Right change lane',touch:'Swipe sideways to change lane',pad:'Use the stick to change lane'},
-  dash:{key:'Press D to dash through crates',touch:'Tap Dash to smash crates',pad:'Press X to dash through crates'},gate:{key:'Match your scarf to the gate. D swaps red and blue',touch:'Match your scarf to the gate. Dash swaps red and blue',pad:'Match your scarf to the gate. X swaps red and blue'},flip:{key:'Under the roof, press F to flip',touch:'Under the roof, tap Flip',pad:'Under the roof, press Y to flip'}};
-const hintText=h=>HT[h][dev]+(opt.beat&&h!=='gate'&&h!=='croc'?', as the arrow reaches you':'');
 function toast(t){if(DUEL){G.msg={t,u:performance.now()+1300};return}$('toast').textContent=t;$('toast').hidden=false;G.toast=performance.now()+1300}
 const pop=t=>toast(t),placeDom=()=>layoutHud();
 function layoutHud(){
   document.body.classList.toggle('touch',dev==='touch');$('bDash').hidden=!G.hasDash;$('bFlip').hidden=!G.hasFlip;
-  document.querySelectorAll('#acts kbd').forEach((e,q)=>e.textContent=dev==='pad'?['Y','X'][q]:['F','D'][q]);
+  document.querySelectorAll('#acts kbd').forEach((e,q)=>e.textContent=first(['flip','dash'][q]));
 }
 const ICON=['<path d="M4 9v6h4l5 4V5L8 9Z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>','<path d="M4 9v6h4l5 4V5L8 9Z"/><path d="M17 9l5 6M22 9l-5 6"/>'];
 function mute(v){A.muted=v;vol();$('bMute').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">${ICON[+v]}</svg>`;$('bMute').setAttribute('aria-label',v?'Turn sound on':'Mute sound');store.set('mute',v)}
@@ -1219,7 +1246,7 @@ function again(){const m=G.mode;m==='relay'?newRun(false,'relay'):newRun(false,m
 function openLobby(m){
   lobbyFor=m;const f=$('lForm');$('lTitle').textContent=MODES[m].name;$('lHow').textContent=MODES[m].line;$('lNote').textContent='';
   const inp=(id,label,v)=>`<label for="${id}">${label}<input id="${id}" maxlength="14" value="" data-v="${v}"></label>`,run=(id,v)=>`<label for="${id}">Runner<select id="${id}">${Object.entries(RUN).map(([k,r])=>`<option value="${k}"${k===v?' selected':''}>${r.name}</option>`).join('')}</select></label>`;
-  f.innerHTML=m==='duel'?`<div class="two"><div class="fields">${inp('n1','Top player','1')}${run('w1',duelWho[0])}<div class="how"><b>Keys</b>W jump, S slide, A and D change lane, Q dash</div></div><div class="fields">${inp('n2','Bottom player','2')}${run('w2',duelWho[1])}<div class="how"><b>Keys</b>Arrows to move, Enter to dash</div></div></div><p class="how">With controllers, the first one plays on top and the second below. On a touch screen, each player uses their own half.</p>`
+  f.innerHTML=m==='duel'?`<div class="two"><div class="fields">${inp('n1','Top player','1')}${run('w1',duelWho[0])}<div class="how"><b>Keys</b>${howTo('top')}</div></div><div class="fields">${inp('n2','Bottom player','2')}${run('w2',duelWho[1])}<div class="how"><b>Keys</b>${howTo('low')}</div></div></div><p class="how">With controllers, the first one plays on top and the second below. On a touch screen, each player uses their own half.</p>`
     :`<div class="two">${inp('n0','Team name','')}${[1,2,3,4].map(i=>inp('n'+i,`Runner ${i}${i>2?' (optional)':''}`,'')).join('')}</div>`;
   if(m==='duel'&&match)[1,2].forEach(i=>$('n'+i).value=[match.a,match.b][i-1]);
   if(m==='relay'&&relayTeam){$('n0').value=relayTeam.name;relayTeam.names.forEach((n,i)=>$('n'+(i+1)).value=n)}
@@ -1416,22 +1443,78 @@ function crowdBeat(){                              // big lozenges for the room 
     g.fillStyle=b<.18||b>.6?INK:BONE;g.font=`800 ${R*.62}px Gabarito,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('Clap',x,y+.3)}
 }
 
+// ---------------------------------------------------------------- controls: keys and buttons people can change
+/* Every action holds a list of inputs. Keys are KeyboardEvent.code values, so they follow the position on the keyboard.
+   Controller buttons are the numbers of the standard layout; names follow the brand of the pad in use. */
+const ACTS={jump:'Jump',slide:'Slide',left:'Move left',right:'Move right',dash:'Dash',flip:'Flip gravity',pause:'Pause',mute:'Sound on or off'};
+const DEFAULTS=()=>({solo:{jump:['Space','ArrowUp','KeyW'],slide:['ArrowDown'],left:['ArrowLeft'],right:['ArrowRight'],dash:['KeyD','ShiftLeft','ShiftRight','KeyX'],flip:['KeyF'],pause:['KeyP'],mute:['KeyM']},
+  top:{jump:['KeyW'],slide:['KeyS'],left:['KeyA'],right:['KeyD'],dash:['KeyQ','KeyE']},low:{jump:['ArrowUp'],slide:['ArrowDown'],left:['ArrowLeft'],right:['ArrowRight'],dash:['Enter','NumpadEnter','ShiftRight','Slash']},
+  pad:{jump:[0,12],slide:[1,13],left:[14],right:[15],dash:[2,5,4,7],flip:[3],pause:[9],mute:[8]}});
+const ctl=DEFAULTS();{const was=store.get('controls',null);for(const s in ctl)for(const a in ctl[s]){const v=was?.[s]?.[a];if(Array.isArray(v)&&v.length&&v.length<7&&v.every(q=>s==='pad'?Number.isInteger(q)&&q>=0&&q<32:typeof q==='string'&&q.length<24))ctl[s][a]=v}}
+let KEY={},DUO={};
+function rebind(){KEY={};DUO={};for(const a in ctl.solo)for(const c of ctl.solo[a])KEY[c]=a;for(const [i,s] of[[0,'top'],[1,'low']])for(const a in ctl[s])for(const c of ctl[s][a])DUO[c]=[i,a]}
+rebind();const keepCtl=()=>{store.set('controls',ctl);rebind();layoutHud()};
+const KEYNAME={Space:'Space',ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',ShiftLeft:'Left Shift',ShiftRight:'Right Shift',Enter:'Enter',NumpadEnter:'Numpad Enter',Slash:'/',Backslash:'\\',Comma:',',Period:'.',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Minus:'-',Equal:'=',Backquote:'`',Backspace:'Backspace',Delete:'Delete',Insert:'Insert',Home:'Home',End:'End',PageUp:'Page Up',PageDown:'Page Down'};
+const keyName=c=>KEYNAME[c]||c.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Numpad ');
+const PADNAME={xbox:['A','B','X','Y','LB','RB','LT','RT','View','Menu'],sony:['Cross','Circle','Square','Triangle','L1','R1','L2','R2','Create','Options'],nin:['B','A','Y','X','L','R','ZL','ZR','Minus','Plus']},PADMORE=['','','','','','','','','','','Left stick press','Right stick press','D-pad up','D-pad down','D-pad left','D-pad right','Home'];
+let brandOf='xbox',padAt=[];const padBrand=id=>/054c|dualsense|dualshock|playstation|^wireless controller/i.test(id)?'sony':/057e|nintendo|joy-?con|pro controller/i.test(id)?'nin':'xbox',btnName=b=>PADNAME[brandOf][b]||PADMORE[b]||'Button '+(b+1);
+const nameOf=(s,q)=>s==='pad'?btnName(q):keyName(q),first=(a,s='solo')=>dev==='pad'?btnName(ctl.pad[a][0]):keyName(ctl[s][a][0]);
+const hintText=h=>{                                 // always names the key or button the player really has
+  const t=dev==='touch',k=a=>first(a),tail=opt.beat?', as the arrow reaches you':'';
+  return{croc:t?'Crocodile! Swipe to another lane before it snaps':'Crocodile! Change lane before it snaps',jump:(t?'Tap':'Press '+k('jump'))+' to jump'+tail,slide:(t?'Swipe down':'Press '+k('slide'))+' to slide'+tail,
+    lane:(t?'Swipe sideways to change lane':dev==='pad'?'Use the stick to change lane':k('left')+' and '+k('right')+' change lane')+tail,dash:(t?'Tap Dash':'Press '+k('dash'))+' to dash through crates'+tail,
+    gate:'Match your scarf to the gate. '+(t?'Dash':k('dash'))+' swaps red and blue',flip:'Under the roof, '+(t?'tap Flip':'press '+k('flip'))+tail}[h]};
+const howTo=s=>{const k=a=>nameOf(s,ctl[s][a][0]);return`Jump: ${k('jump')}, slide: ${k('slide')}, change lane: ${k('left')} and ${k('right')}, dash: ${k('dash')}`+(ctl[s].flip?', flip: '+k('flip'):'')};
+function rumble(n){if(!opt.rumble||dev!=='pad'&&!DUEL)return;try{const g=navigator.getGamepads()[padAt[DUEL&&G!==G1?1:0]];g?.vibrationActuator?.playEffect?.('dual-rumble',{duration:50+n*45,strongMagnitude:Math.min(1,n/5),weakMagnitude:.4})?.catch?.(()=>{})}catch(e){}}
+
+// ---- the Keyboard and Controller tabs
+let who_='solo',hear=null;                           // hear: the input being changed, {s, a, i}. i past the end adds one
+const mapEl=s=>s==='pad'?$('padMap'):$('keyMap'),say=(s,t)=>{(s==='pad'?$('padNote'):$('keyNote')).textContent=t};
+function drawMap(s){
+  mapEl(s).replaceChildren(...Object.keys(ctl[s]).map(a=>{const d=document.createElement('div'),n=document.createElement('b'),r=document.createElement('span');n.textContent=ACTS[a];r.className='row';
+    const chip=(t,i,label)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',label);b.dataset.at=a+i;b.onclick=()=>listen(s,a,i);if(hear&&hear.s===s&&hear.a===a&&hear.i===i){b.className='on';b.textContent=s==='pad'?'Press a button':'Press a key'}r.append(b)};
+    ctl[s][a].forEach((q,i)=>chip(nameOf(s,q),i,`${ACTS[a]}: ${nameOf(s,q)}. Change`));if(ctl[s][a].length<4)chip('+',ctl[s][a].length,'Add another for '+ACTS[a]);
+    if(hear&&hear.s===s&&hear.a===a&&ctl[s][a].length>1&&hear.i<ctl[s][a].length){const x=document.createElement('button');x.type='button';x.className='rem';x.textContent='Remove';x.onclick=()=>{const w=hear.i;hear=null;ctl[s][a].splice(w,1);keepCtl();drawMap(s);say(s,'Removed.')};r.append(x)}
+    d.append(n,r);return d}));
+  if(hear)mapEl(s).querySelector('.on')?.focus()}
+function listen(s,a,i){hear={s,a,i,t:performance.now()};drawMap(s);say(s,s==='pad'?`Press the button for ${ACTS[a]}. Press Esc or wait to cancel.`:`Press the key for ${ACTS[a]}. Esc cancels.`)}
+function unhear(t=''){if(!hear)return;const {s,a,i}=hear;hear=null;drawMap(s);say(s,t);mapEl(s).querySelector(`[data-at="${a+i}"]`)?.focus()}
+function assign(q){                                 // give an input to an action; if something else had it, the two swap
+  const {s,a,i}=hear,list=ctl[s][a],old=list[i],peers=s==='solo'?['solo']:s==='pad'?['pad']:['top','low'];let note=`${ACTS[a]} is now ${nameOf(s,q)}.`;
+  if(q===old)return unhear('No change.');
+  if((s==='top'||s==='low')&&[...ctl.solo.pause,...ctl.solo.mute].includes(q)||s==='solo'&&(a==='pause'||a==='mute')&&DUO[q])return unhear(`${nameOf(s,q)} is already used ${s==='solo'?'in the duel':'for pause or sound'}. Choose another.`);
+  if(list.includes(q))return unhear(`${ACTS[a]} already has ${nameOf(s,q)}.`);
+  for(const p of peers)for(const b in ctl[p]){const at=ctl[p][b].indexOf(q);if(at<0)continue;const whose=p!==s?(p==='top'?'the top player’s ':'the bottom player’s '):'';
+    if(old!==undefined){ctl[p][b][at]=old;note+=` ${whose?whose[0].toUpperCase()+whose.slice(1):''}${ACTS[b]} now has ${nameOf(s,old)}.`}else if(ctl[p][b].length>1){ctl[p][b].splice(at,1);note+=` It was taken from ${whose}${ACTS[b]}.`}else return unhear(`${nameOf(s,q)} is the only one for ${whose}${ACTS[b]}. Give that another first.`)}
+  list[i]=q;keepCtl();unhear(note)}
+function hearKey(e){                                // true if this key press was used up here
+  if(!hear)return false;e.preventDefault();if(e.repeat)return true;if(e.code==='Escape'){unhear('Cancelled.');return true}if(hear.s==='pad')return true;
+  if(!e.code||/^(F\d+|Tab|Meta|OS|Control|Alt|CapsLock|ContextMenu|PrintScreen|Audio|Volume|Media|Browser|Launch)/.test(e.code)){say(hear.s,'The browser or computer uses that key. Choose another.');return true}
+  kd[e.code]=1;assign(e.code);return true}
+let padSeen='';
+function padStatus(l){                              // who is connected, and what they are pressing now
+  if($('settings').hidden||setTab!=='pad')return;if(hear?.s==='pad'&&performance.now()-hear.t>8000)unhear('Nothing was pressed.');
+  const list=l.filter(g=>g&&g.connected),t=list.map((g,n)=>{const on=g.buttons.map((b,i)=>b.pressed?btnName(i):'').filter(Boolean),ax=g.axes[0]||0,ay=g.axes[1]||0;if(ax<-opt.stick)on.push('stick left');if(ax>opt.stick)on.push('stick right');if(ay>opt.stick)on.push('stick down');if(ay<-opt.stick)on.push('stick up');
+    return[g.id.replace(/\s*\(.*$/,'')||'Controller '+(n+1),n>1?'Not used':list.length>1?(n===(opt.swap?1:0)?'Top player in a duel':'Bottom player in a duel'):'Ready',on.join(', '),g.mapping==='standard'?'':'Its buttons may be in an unusual order. Set them below.']}),key=JSON.stringify(t);
+  if(key===padSeen)return;padSeen=key;$('padHelp').hidden=t.length>0;$('bSwap').hidden=t.length<2;
+  $('padList').replaceChildren(...t.map(q=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span'),p=document.createElement('span');b.textContent=q[0];s.textContent=q[1]+(q[3]?'. '+q[3]:'');p.className='press';p.textContent=q[2]||'Press anything to test';p.classList.toggle('lit',!!q[2]);d.append(b,p,s);return d}))}
+let setTab='game';
+function tab(k){setTab=k;hear=null;padSeen='';if(k!=='sound')stopTest();document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===k));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==k);if(k==='keys')drawMap(who_);if(k==='pad'){drawMap('pad');say('pad','')}}
+
 // ---------------------------------------------------------------- input
 const kd={};
-const KEY={Space:'jump',ArrowUp:'jump',KeyW:'jump',ArrowDown:'slide',ArrowLeft:'left',ArrowRight:'right',KeyD:'dash',ShiftLeft:'dash',ShiftRight:'dash',KeyX:'dash',KeyF:'flip'};
-const DUO={KeyW:[0,'jump'],KeyS:[0,'slide'],KeyA:[0,'left'],KeyD:[0,'right'],KeyQ:[0,'dash'],KeyE:[0,'dash'],ArrowUp:[1,'jump'],ArrowDown:[1,'slide'],ArrowLeft:[1,'left'],ArrowRight:[1,'right'],Enter:[1,'dash'],NumpadEnter:[1,'dash'],ShiftRight:[1,'dash'],Slash:[1,'dash']};
 const device=d=>{if(dev!==d){dev=d;layoutHud()}};
 // One move by player i. In a duel, step into that player's game first.
 function press(i,kind,ms=0){if(DUEL)use(i);if(kind==='jump')G.held=true;act(kind,ms);if(DUEL)use(0)}
 function release(i){if(DUEL)DUEL[i].G.held=false;else G.held=false}
-const keyFor=c=>DUEL?DUO[c]:KEY[c]&&[0,KEY[c]];
+const keyFor=c=>{const q=DUEL?DUO[c]:KEY[c]&&[0,KEY[c]];return q&&!['pause','mute'].includes(q[1])?q:null},isKey=(a,c)=>ctl.solo[a].includes(c);
 addEventListener('keydown',e=>{
-  poke();const typing=/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.tagName==='INPUT'&&!/checkbox|range|file/.test(e.target.type);
+  poke();if(hearKey(e))return;const typing=/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.tagName==='INPUT'&&!/checkbox|range|file/.test(e.target.type);
   if(typing){if(e.key==='Enter'&&e.target.closest?.('#lForm')&&e.target.tagName==='INPUT'){e.preventDefault();$('bGo').click()}return}
   if(demo){e.preventDefault();return leaveDemo()}
   if(e.code==='KeyE'&&e.shiftKey&&['menu','over','win'].includes(G.state)){e.preventDefault();return openEvent()}
-  if(e.code==='KeyM'&&!e.repeat)return mute(!A.muted);
-  if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat){if(G.state==='play')return pause();if(!$('settings').hidden)return $('bBack').click();if(!$('pause').hidden)return resume();return}
+  if(isKey('mute',e.code)&&!e.repeat)return mute(!A.muted);
+  if((e.code==='Escape'||isKey('pause',e.code))&&!e.repeat){if(G.state==='play')return pause();if(!$('settings').hidden)return $('bBack').click();if(!$('pause').hidden)return resume();return}
   const q=G.state==='play'&&keyFor(e.code);if(q){e.preventDefault();if(kd[e.code])return;kd[e.code]=1;device('key');press(q[0],q[1]);return}
   if((e.code==='Space'||e.code==='Enter')&&!/BUTTON|INPUT|SUMMARY|TEXTAREA/.test(e.target.tagName)&&!e.repeat){e.preventDefault();if(G.state==='menu'&&!$('menu').hidden&&performance.now()>(G.lock||0))$('bStart').click();else if(G.state==='over'&&performance.now()>G.lock)$('bAgain').click()}
   if(/^Arrow/.test(e.code)&&e.target.type!=='range'&&G.state!=='play'){e.preventDefault();nav(e.code==='ArrowUp'||e.code==='ArrowLeft'?-1:1)}
@@ -1451,12 +1534,18 @@ for(const [b,k,i] of[['bDash','dash',0],['bFlip','flip',0],['d1','dash',0],['d2'
 let pads={};
 function gamepad(){
   let l;try{l=navigator.getGamepads?.()||[]}catch(e){return}let nth=-1;
-  for(const g of l){if(!g||!g.connected)continue;nth++;const i=DUEL?Math.min(nth,1):0,was=pads[g.index]||{},ax=g.axes[0]||0,ay=g.axes[1]||0,b=i=>!!g.buttons[i]?.pressed;
-    const n={jump:b(0)||b(12),slide:b(1)||b(13)||ay>.6,dash:b(2)||b(7)||b(5)||b(4),flip:b(3),left:b(14)||ax<-.55,right:b(15)||ax>.55,start:b(9),back:b(8),ok:b(0),up:b(12)||ay<-.6,down:b(13)||ay>.6};pads[g.index]=n;
-    const hit=k=>n[k]&&!was[k];if(Object.keys(n).some(hit)){device('pad');poke();if(demo){leaveDemo();continue}}
-    if(G.state==='play'){for(const k of['jump','slide','dash','flip','left','right'])if(hit(k))press(i,k);if(!n.jump&&was.jump)release(i);if(hit('start'))pause()}
-    else if(performance.now()>(G.lock||0)){if(hit('up')||hit('left'))nav(-1);if(hit('down')||hit('right'))nav(1);if(hit('ok'))(focusables().includes(document.activeElement)?document.activeElement:focusables()[0])?.click();if(hit('start')){if(!$('pause').hidden)resume();else{const f=focusables();($('modes').hidden&&f.find(e=>e.classList.contains('go'))||f.find(e=>e.tagName==='BUTTON'))?.click()}}}
-    if(hit('back'))mute(!A.muted)}
+  padStatus([...l]);const seat=n=>DUEL?opt.swap?1-Math.min(n,1):Math.min(n,1):0;
+  for(const g of l){if(!g||!g.connected)continue;nth++;const i=seat(nth),was=pads[g.index]||{},ax=g.axes[0]||0,ay=g.axes[1]||0,b=i=>!!g.buttons[i]?.pressed,any=a=>ctl.pad[a].some(b),z=opt.stick,raw=g.buttons.map(q=>q.pressed);
+    const n={jump:any('jump'),slide:any('slide')||ay>z,dash:any('dash'),flip:any('flip'),left:any('left')||ax<-z,right:any('right')||ax>z,pause:any('pause'),mute:any('mute'),start:b(9),no:b(1),ok:b(0),up:b(12)||ay<-.6,down:b(13)||ay>.6,toL:b(14)||ax<-.55,toR:b(15)||ax>.55,raw};pads[g.index]=n;
+    const hit=k=>n[k]&&!was[k],fresh=raw.findIndex((q,j)=>q&&!was.raw?.[j]);if(fresh>=0||Object.keys(n).some(k=>k!=='raw'&&hit(k))){padAt[i]=g.index;brandOf=padBrand(g.id);if(dev==='pad')layoutHud();device('pad');poke();if(demo){leaveDemo();continue}}
+    if(hear){if(hear.s==='pad'&&fresh>=0&&performance.now()-hear.t>250)assign(fresh);continue}
+    if(G.state==='play'){for(const k of['jump','slide','dash','flip','left','right'])if(hit(k))press(i,k);if(!n.jump&&was.jump)release(i);if(hit('pause'))pause()}
+    else if(performance.now()>(G.lock||0)){const el=document.activeElement,range=el?.type==='range';if(hit('up')||hit('toL')&&!range)nav(-1);if(hit('down')||hit('toR')&&!range)nav(1);
+      if(range&&(hit('toL')||hit('toR'))){hit('toL')?el.stepDown():el.stepUp();el.dispatchEvent(new Event('input',{bubbles:true}))}
+      if(hit('ok'))(focusables().includes(el)?el:focusables()[0])?.click();
+      if(hit('no')){const back_=['bBack','bResume','bModesX','bLobbyX','bBkX','bBoardX','bEventX'].map($).find(e=>e.offsetParent!==null||e.getClientRects().length);back_?.click()}
+      if(hit('start')){if(!$('pause').hidden)resume();else{const f=focusables();($('modes').hidden&&f.find(e=>e.classList.contains('go'))||f.find(e=>e.tagName==='BUTTON'))?.click()}}}
+    if(hit('mute')&&$('settings').hidden)mute(!A.muted)}
 }
 const focusables=()=>{const r=[...document.querySelectorAll('.panel')].find(e=>!e.hidden);const q=r?[...r.querySelectorAll('button,input,select,textarea')]:[...$('menu').querySelectorAll('.row button'),$('bFull'),...$('runners').querySelectorAll('button')];return q.filter(e=>e.offsetParent!==null||e.getClientRects().length)};
 function nav(d){const f=focusables(),i=f.indexOf(document.activeElement);f[mod(i<0?0:i+d,f.length)]?.focus()}
@@ -1466,7 +1555,7 @@ function show(id){                                 // one screen at a time; the 
   if(id==='hud'&&DUEL)id='duelHud';document.activeElement?.blur?.();for(const q of['hud','duelHud','menu','foot','pause','settings','over','board','count','modes','lobby','hand','win','bracket','eventp','attract','clap'])$(q).hidden=!(q===id||q==='foot'&&id==='menu'||q===(DUEL?'duelHud':'hud')&&id==='pause');const p=$(id);if(p.classList.contains('panel'))p.scrollTop=0}
 function menu(){if(DUEL)endDuel();match=null;LB.staff=false;G.state='menu';brand();show('menu');layout();if(dev==='pad')$('bStart').focus({preventScroll:true})}
 function pause(){if(G.state!=='play'||G.dead)return;G.state='pause';G.held=false;show('pause');
-  $('keys').textContent=DUEL?'Top: W, S, A, D and Q to dash. Bottom: arrows and Enter to dash.':dev==='pad'?'A jump, B slide, X dash, Y flip, stick to change lane.':dev==='touch'?'Tap to jump, swipe down to slide, swipe sideways to change lane.':'Space jump, Down slide, Left and Right change lane, D dash, F flip, M mute.';$('gateHelp').hidden=!G.hasDash;$('bResume').focus()}
+  $('keys').textContent=DUEL?`Top player. ${howTo('top')}. Bottom player. ${howTo('low')}.`:dev==='touch'?'Tap to jump, swipe down to slide, swipe sideways to change lane.':(dev==='pad'?howTo('pad')+'. The stick changes lane.':howTo('solo')+', sound: '+keyName(ctl.solo.mute[0])+'.');$('gateHelp').hidden=!G.hasDash;$('bResume').focus()}
 let cd;function resume(){if(G.state!=='pause')return;show('hud');$('count').hidden=false;let n=3;clearInterval(cd);$('count').textContent=n;G.state='count';initAudio();
   cd=setInterval(()=>{n--;if(n>0){$('count').textContent=n;return}clearInterval(cd);$('count').hidden=true;G.state='play';last=0;A.D=null;A.next=Math.ceil(G.beat*4)},450)}
 const flipSide=on=>{$('over').classList.toggle('board',on);$('bShow').setAttribute('aria-pressed',on)};
@@ -1482,8 +1571,10 @@ function over(){
 let back='menu';
 const click=(id,f)=>$(id).addEventListener('click',f);
 click('bStart',()=>startMode(evOn()?ev.mode:'free'));click('bAgain',()=>{if(evOn()){LB.me='';if(['relay','duel','bracket'].includes(ev.mode))return startMode(ev.mode)}again()});click('bMenu',menu);click('bPause',pause);click('bResume',resume);click('bQuit',()=>{if(DUEL){const m=match;endDuel();if(m)return drawBracket();return menu()}G.why='Run ended';G.by='';over()});click('bMute',()=>{mute(!A.muted);$('bMute').blur()});
-for(const [b,f] of[['bSet0','menu'],['bSet1','pause']])click(b,()=>{back=f;show('settings');$('sCalm').focus()});
-click('bBack',()=>{stopTest();show(back);if(back==='menu')$('bSet0').focus();else $('bSet1').focus()});
+for(const [b,f] of[['bSet0','menu'],['bSet1','pause'],['eSet','eventp']])click(b,()=>{back=f;show('settings');tab(setTab);$('setTabs').querySelector('[aria-pressed=true]').focus()});
+click('bBack',()=>{stopTest();hear=null;show(back);$({menu:'bSet0',pause:'bSet1',eventp:'eSet'}[back]).focus()});
+$('setTabs').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(b)tab(b.dataset.set)});
+const keyWho=k=>{who_=k;hear=null;document.querySelectorAll('[data-kw]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kw===k));$('keyNote').textContent='';drawMap(k)};keyWho('solo');$('keyWho').addEventListener('click',e=>{const b=e.target.closest('[data-kw]');if(b)keyWho(b.dataset.kw)});
 $('nameForm').addEventListener('submit',e=>{e.preventDefault();saveScore()});
 click('bShow',()=>flipSide(!$('over').classList.contains('board')));
 click('bBoard',()=>{if(evOn())LB.tab=Object.keys(TABS).find(k=>TABS[k][1]===ev.mode)||'sprint';$('slotB').append($('scores'));drawBoard();show('board')});click('bBoardX',()=>LB.staff?openEvent():menu());
@@ -1526,8 +1617,12 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if
 $('runners').innerHTML=Object.entries(RUN).map(([k,r])=>`<button data-r="${k}"><b>${r.name}</b><small>${r.trait}</small></button>`).join('');
 function who(k){opt.who=k;saveOpt();document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===k));}
 $('runners').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)who(b.dataset.r)});
-for(const [id,k] of[['sCalm','calm'],['sBeat','beat'],['sAll','all']]){$(id).checked=opt[k];$(id).addEventListener('change',e=>{opt[k]=e.target.checked;saveOpt()})}
-for(const [id,k] of[['sLag','lag'],['sVol','vol']]){$(id).value=opt[k];$(id).addEventListener('input',e=>{opt[k]=+e.target.value;$('oLag').textContent=opt.lag+' ms';vol();saveOpt()})}$('oLag').textContent=opt.lag+' ms';
+for(const [id,k] of[['sCalm','calm'],['sBeat','beat'],['sAll','all'],['sDay','day'],['sRum','rumble']]){$(id).checked=opt[k];$(id).addEventListener('change',e=>{opt[k]=e.target.checked;saveOpt()})}
+const shown=()=>{$('oLag').textContent=opt.lag+' ms';$('oVol').textContent=opt.vol+'%';$('oMus').textContent=opt.mus+'%';$('oFx').textContent=opt.fx+'%';$('oStick').textContent=Math.round(opt.stick*100)+'%'};
+for(const [id,k,z] of[['sLag','lag',1],['sVol','vol',1],['sMus','mus',1],['sFx','fx',1],['sStick','stick',100]]){$(id).value=opt[k]*z;$(id).addEventListener('input',e=>{opt[k]=+e.target.value/z;shown();vol();saveOpt()})}shown();$('sFx').addEventListener('change',()=>{initAudio();sfx.loot()});
+click('bSwap',()=>{opt.swap=!opt.swap;saveOpt();padSeen=''});
+sure('bKeyReset',()=>{const d=DEFAULTS();hear=null;for(const q of['solo','top','low'])ctl[q]=d[q];keepCtl();drawMap(who_);say('solo','All keys are back to normal.')});
+sure('bPadReset',()=>{hear=null;ctl.pad=DEFAULTS().pad;opt.stick=.55;$('sStick').value=55;shown();saveOpt();keepCtl();drawMap('pad');say('pad','All buttons are back to normal.')});
 let test=null;function stopTest(){clearInterval(test?.id);test=null;$('pulse').style.background='';$('bTest').textContent='Play the test'}
 click('bTest',()=>{if(test)return stopTest();initAudio();$('bTest').textContent='Stop the test';const t0=performance.now()+700;test={n:0};let d=null;
   test.id=setInterval(()=>{if(!A.ctx)return;const p=performance.now();d??=A.ctx.currentTime-p/1000;const next=t0+test.n*600;if(p>next-opt.lag-120){const t=next/1000+d-opt.lag/1000;if(t>A.ctx.currentTime)thump(t,900,700,.6,.05);test.n++}
@@ -1563,7 +1658,7 @@ function render(dt){
   particles(dt);g.setTransform(U,0,0,U,0,OY);if(G.mode==='crowd')crowdBeat();if(G.trans)transition(dt);if(DUEL)return duelBar();topBar();hud();
 }
 mute(!!store.get('mute',false));who(opt.who);menu();if(fbOn()){forget();fbStart()}
-if(location.hash==='#dev')window.dev={get G(){return G},get DUEL(){return DUEL},tone,menuAt:t=>{g.setTransform(U,0,0,U,0,OY);drawMenu(t)},get lite(){return lite},set lite(v){lite=v;layout()},lengthOf,clock,spell,hornbill,beadSheet,get LOG(){return LOG},FB,results,forget,fbClean,parseConfig,get bk(){return bk},ev,press,pilot,use,startMode,startDuel,addLog,localBoard,newBracket,nextMatch,setWinner,champion,act,L:()=>L,newRun,roof,advance,opt,collide,over,A,render,LB,drawBoard,nextSnap};
+if(location.hash==='#dev')window.dev={get G(){return G},get DUEL(){return DUEL},ctl,hintText,padBrand,get hear(){return hear},tone,menuAt:t=>{g.setTransform(U,0,0,U,0,OY);drawMenu(t)},get lite(){return lite},set lite(v){lite=v;layout()},lengthOf,clock,spell,hornbill,beadSheet,get LOG(){return LOG},FB,results,forget,fbClean,parseConfig,get bk(){return bk},ev,press,pilot,use,startMode,startDuel,addLog,localBoard,newBracket,nextMatch,setWinner,champion,act,L:()=>L,newRun,roof,advance,opt,collide,over,A,render,LB,drawBoard,nextSnap};
 requestAnimationFrame(frame);
 }
 </script>
