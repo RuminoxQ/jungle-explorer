@@ -602,6 +602,7 @@ const M={mirror:true},S={log:spr(ART.LOG),pit:spr(ART.PIT,M),tot:spr(ART.TOT,M),
   shut:spr(['......ggg','.....gkgg','....wgggg','.....gggg','....wgggg','.....ggeg','....wgggg','....ggggg','...wggegg','....ggggg','..ggggggg','.gyyggegg','.gykggggg','.gyyggegg','..ggggggg','..ggegegg','.gggggggg','gggegegeg'].join('\n'),M),
   back:spr(rowsOf(17,34,(x,y)=>(x===0||x===16)&&y%2?'.':y%4===1&&(x%4===2)?'e':x===8&&y%3===0?'d':'g')),
   open:spr(['..gg........','.gkgw.......','.gggg.......','.ggggw......','..gggg......','..gggggw...p','..ggggg..ppp','...ggggwpppp','...ggggppppp','....gggwpppp','....ggggpppr','...gggggggrr','..gyyggegggg','..gykggggggg','..gyyggegggg','...ggggggggg','...ggegegegg','..gggggggggg'].join('\n'),M)};
+FONT.B??='######.|#######|##...##|##...##|######.|##...##|##...##|#######|######.';FONT.V??='##...##|##...##|##...##|##...##|##...##|##...##|.##.##.|..###..|...#...';
 function lettering(str,c='y'){                     // titles are beaded too
   const L_=[...str].map(q=>(FONT[q]||FONT[' ']).split('|'));return spr(Array.from({length:9},(_,y)=>L_.map(l=>l[y].replace(/#/g,c)).join('.')).join('\n'))}
 const swapRows=(t,from,rows)=>{const a=t.split('\n');rows.forEach((r,i)=>a[from+i]=r);return a.slice(0,Math.max(from+rows.length,0)).join('\n')};
@@ -766,7 +767,7 @@ const opt={calm:matchMedia('(prefers-reduced-motion: reduce)').matches,beat:true
 if(!RUN[opt.who])opt.who='e';
 let best=+store.get('best',0)||0;
 const saveOpt=()=>store.set('opt',opt);
-const VIEW=['trail','river','trail','bridge'],NAME={trail:'Jungle trail',river:'River rapids',bridge:'Canopy bridge'},THEM={trail:'to the trail',river:'to the river',bridge:'to the bridge'};
+const VIEW=['trail','river','trail','bridge'],NAME={trail:'Jungle trail',river:'River run',bridge:'Bridge run'},THEM={trail:'to the trail',river:'to the river',bridge:'to the bridge'};
 const viewOf=k=>VIEW[k%4],GOAL=500;
 /* STATE MACHINE  menu -> play <-> pause -> over -> play / menu
    Inside play, G.trans is set while one view is re-threaded into the next. */
@@ -870,7 +871,7 @@ function changeView(){
   snapshot();G.k++;G.segB=G.sw;G.nextB=G.sw+4;G.sw=null;G.j=0;G.idol=false;G.goal=G.score+GOAL;G.path=0;
   G.ents=[];G.parts=[];G.chase=null;G.bpm=Math.min(100+G.k*5,145);G.key=[0,5,0,-5][G.k%4];
   Object.assign(G.p,{h:0,v:0,grav:1,ground:true,lane:0,lx:0,slide:-9,buf:null});
-  const v=viewOf(G.k);G.trans={t:0,label:v==='trail'?'JUNGLE TRAIL!':'CANOPY RUSH!'};
+  const v=viewOf(G.k);G.trans={t:0,label:{trail:'JUNGLE TRAIL!',river:'RIVER RUN!',bridge:'BRIDGE RUN!'}[v]};
   G.inv=G.beat+(1.5+1)*G.bpm/60;sfx.drop();
   if(G.mode==='relay'){G.leg++;G.hand=true}
   if(G.k>1||v!=='river')G.hint='';layoutHud();
@@ -1157,8 +1158,17 @@ function hunter(beat){                             // a head low in the water, t
 }
 
 // ---------------------------------------------------------------- the runner
+function wake(x,beat,big){                         // foam streaming back from the boat, and a ripple where the blade goes in
+  const pale=blend(tone('river',hour()).lane2,'#FFFFFF',.5);g.strokeStyle=pale;g.lineCap='round';
+  for(const sd of[-1,1])for(let i=0;i<3;i++){const t=mod(beat*1.5+i/3,1),w=5+t*(big?9:6),y=L.py-1+t*13;g.globalAlpha=(1-t)*.9;g.lineWidth=1.3-t*.5;g.beginPath();g.moveTo(x+sd*w,y);g.quadraticCurveTo(x+sd*(w+2.4),y+1.4,x+sd*(w+3),y+4.6);g.stroke()}
+  g.globalAlpha=1;g.lineCap='butt'}
+function rowing(beat){                             // one stroke a beat, left then right
+  const p=G.p,x=L.cx+p.lx*L.lane,up=!p.ground,duck=sliding(),dash=dashing(),t=mod(beat,2),f=duck?4:up?(p.lane-p.lx<0?2:0):Math.floor(t*2),y=L.py-p.h+(up?0:.5*Math.sin(beat*Math.PI*2)),big=L.tall?1:L.low?.88:1.08;
+  oval('rgba(28,21,24,.32)',x,L.py,8.4-Math.min(3,p.h*.1),4.6);if(!up){wake(x,beat,dash);if(!duck){const q=t%1,sd=t<1?-1:1;g.strokeStyle='#FFFFFF';g.lineWidth=.55;g.globalAlpha=(1-q)*.8;g.beginPath();g.ellipse(x+sd*12.6*big,L.py-3+q*7,2+q*4,.9+q*1.5,0,0,7);g.stroke();g.globalAlpha=1}}
+  if(G.beat>0&&G.beat<G.inv&&!G.trans&&G.state!=='demo')g.globalAlpha=opt.calm?.7:.55+.45*Math.cos(beat*Math.PI*4);
+  put(G.who.spr[G.col].o[f],x,y+(L.low?4.5:7),big,{edge:G.shield?EDGE.shield:EDGE.me,turn:(p.lane-p.lx)*.2});g.globalAlpha=1}
 function runner(beat){
-  if(G.dead)return;const p=G.p,S_=side(),sp=G.who.spr[G.col],fr=mod(Math.floor(beat*4),2),ph=Math.abs(Math.sin(beat*Math.PI*2)),dash=dashing(),k=(beat-p.dash)/1.05,edge=G.shield?EDGE.shield:EDGE.me;
+  if(G.dead)return;if(viewOf(G.k)==='river')return rowing(beat);const p=G.p,S_=side(),sp=G.who.spr[G.col],fr=mod(Math.floor(beat*4),2),ph=Math.abs(Math.sin(beat*Math.PI*2)),dash=dashing(),k=(beat-p.dash)/1.05,edge=G.shield?EDGE.shield:EDGE.me;
   const x=S_?L.px+(dash?5*Math.sin(clamp(k,0,1)*Math.PI):0):L.cx+p.lx*L.lane,flip=p.grav<0,floor=S_?L.gy:L.py,y=floor-p.h-(p.ground&&!sliding()?ph*1.1:0)*(flip?-1:1);
   if(!flip){if(G.hasDash){oval(BONE,x,floor+(S_?1:.4),9.6,2.9);oval(C[G.col],x,floor+(S_?1:.4),8.8,2.3)}oval('rgba(28,21,24,.35)',x,floor+(S_?1:.4),7-Math.min(3,p.h*.12),1.6)}   // the plate shows your scarf colour
   if(dash){g.globalAlpha=.8;for(let i=1;i<4;i++){if(S_)box(C[G.col],x-9-i*6,y-5-i*3.6,8-i*1.6,1.6);else box(C[G.col],x-6+i*3,floor+2+i,1.4,8-i*1.5)}g.globalAlpha=1}
@@ -1315,9 +1325,7 @@ const PEOPLE={
       P.el('s',20.6,10.4,6,5.8);P.el('N',15.4,9.4,2.2,4);P.el('s',17,11,1.4,1.7);P.el('s',26.8,11,1.4,1.2);P.el('k',23.6,9.8,.9,1.3);P.line('n',.9,[23.4,13.6],[25.8,13.2]);
       P.el('a',20.6,6.6,12.4,2.2);P.shape('y',[13,6.6],[13.4,-.6,17,.4],[20,1.8,23.6,.4],[27.6,-.6,28,6.6]);P.rect('n',13,4.2,15,2);P.el('y',20.6,6.3,11.8,1.2)}),
     b:(c,f)=>fine(40,46,.47,P=>{for(const d of[-1,1]){const up=(d>0)===!!f,X=20+d*4.4;limb(P,d<0?'F':'g',5.6,[X,31],[X+d*.6,up?34:41]);P.el(up?'N':'n',X+d*.8,up?36.6:42.6,3.3,up?2.8:2.1);limb(P,'w',4.6,[20+d*7.4,19],[20+d*12,up?24:26],[20+d*(up?10:14),up?28.4:30]);P.el('s',20+d*(up?9.8:14.6),up?29.6:31.4,2.2)}
-      P.poly('w',[12,17],[28,17],[28.6,32],[11.4,32]);P.rect('N',11.4,30.4,17.2,2.6);P.rect('o',12.6,18.6,14.8,12.6);P.rect('n',12.6,23.4,14.8,1.4);P.rect('s',14.4,25.6,11.2,4.4);P.rect('Y',18.6,22.8,2.8,3);P.el('s',20,18,8.4,2.6);for(const x of[14.6,25.4])P.rect('n',x-.8,15.6,1.6,5);
-      P.el('s',20,11,5.8,5.4);P.el('N',20,11.6,6,5);P.rect(c,13.6,14.4,12.8,3.4);P.poly(c,[23,16],[29.6,17.6],[32,22.6],[28,22],[26.6,25],[21.4,18]);
-      P.el('a',20,8,13,2.7);P.shape('y',[12.4,8],[12.8,-.6,16.4,.4],[20,1.8,23.6,.4],[27.2,-.6,27.6,8]);P.rect('n',12.4,5,15.2,2.1);P.el('y',20,7.6,12.4,1.4)}),
+      TOP.e(P,c)}),
     s:c=>fine(50,24,.47,P=>{limb(P,'F',5,[23,17],[32,19],[41,20.6]);P.el('N',44,19.4,2.4,3.2);limb(P,'g',5.4,[23,16],[32,12],[39,18]);P.el('n',42,16.6,2.4,3.4);P.el('o',11.4,18,5.4,4.6);P.poly('w',[11,11],[17,8],[27,14],[25,21],[14,21]);P.poly('N',[23.4,12.6],[26.4,14.6],[25,21],[22,21]);
       P.poly(c,[12,8],[3,6],[0,9.4],[4,10.6],[3,14],[12,12]);P.poly(c,[10,8],[18,6.4],[19,10],[11,12.4]);limb(P,'w',4,[17,13],[22,18],[29,20.6]);P.el('s',30.4,21,2);P.el('s',14.6,5.4,4.8,4.4);P.el('k',17.4,5,.9,1.1);P.el('a',14,2.8,9.6,1.7,.08);P.shape('y',[8.4,2.6],[9,-2.4,13,-1.4],[19,-2.6,20,3.4])})},
   m:{a:(c,f)=>fine(42,48,.5,P=>{P.line('N',3.4,[11,31],[1,33,3,22],[4,13,8.6,14]);P.line('H',2.2,[11,31],[1,33,3,22],[4,13,8.6,14]);const leg=(l,x,y,x2,y2)=>{limb(P,l,4.6,[18,33],[x,y],[x2,y2]);P.el(l,x2+2,y2+1.4,3.4,1.7)};f?leg('j',15,39,9,40):leg('j',13,39,7,42);f?leg('G',21,39,19,44):leg('G',25,38,27,44);
@@ -1326,19 +1334,44 @@ const PEOPLE={
       limb(P,'o',4.6,[18,22.6],f?[14.6,27]:[23,28],f?[12.4,31]:[29.4,26.4]);P.el('G',f?12:30.8,f?32:25.8,2.2);
       P.el('o',21,10,7.6,7.6);P.el('n',19.6,5.4,6.6,4);P.el('q',24.6,11,4.8,5.2);P.el('s',14.4,10.6,2,2.4);P.el('w',25,8.4,1.6,1.5);P.el('k',25.6,8.6,.8,1.1);P.shape('p',[26.4,8.6],[32.6,9.6,33.6,15],[33.4,20,29.6,19.2],[26,17.6,26,13]);P.line('s',.9,[30.4,17.6],[31.6,17.2]);P.line('n',.9,[23,15.4],[25.4,16])}),
     b:(c,f)=>fine(42,48,.5,P=>{P.line('N',3.4,[21,34],[33,40,35,30],[36,23,31.6,24]);P.line('H',2.2,[21,34],[33,40,35,30],[36,23,31.6,24]);for(const d of[-1,1]){const up=(d>0)===!!f,X=21+d*4.6;limb(P,d<0?'j':'G',4.8,[X,33],[X+d,up?37:43]);P.el(d<0?'j':'G',X+d*1.4,up?39:44.6,3.2,1.9);limb(P,'o',4.6,[21+d*7,22],[21+d*12.4,up?26:29],[21+d*(up?10.6:14),up?31:33]);P.el('G',21+d*(up?10.4:14.4),up?32.4:34.6,2.2)}
-      P.el('o',21,27,9,10);P.el('n',21,26,6.6,8.4);P.el('w',21,34.6,4,2.2);for(const d of[-1,1])P.el('s',21+d*8,10.6,2.2,2.6);P.el('o',21,10.4,8,7.8);P.el('n',21,8.2,6.6,5.8);P.rect(c,13.6,15.4,14.8,3.8);P.poly(c,[24,17],[31,18.6],[34,24],[29.4,23.4],[28,26.6],[22,19.4])})},
+      TOP.m(P,c)})},
   h:{a:(c,f)=>fine(48,46,.47,P=>{const leg=(l,x,y,x2,y2)=>{P.line(l,2.4,[17,33],[x,y],[x2,y2]);P.line(l,1.7,[x2-2.4,y2+1],[x2+4,y2+1]);P.line(l,1.4,[x2,y2],[x2+3,y2+2])};f?leg('a',15,38,10,39):leg('a',13,38,8,41);f?leg('y',19,38,18,43):leg('y',22,37,24,43);
       P.poly('w',[9,25],[-1,31],[0,37],[5,37],[13,33]);P.poly('k',[5.4,27.2],[2.4,29],[4.4,37],[8,35.4]);P.el('k',17,26,11.4,8.4,-.25);P.el('w',18,32.4,7,3.4,-.1);P.el('i',13.6,25.4,8.6,5.4,-.2);for(const [a,b] of[[7,28],[10,29.6],[13.4,30.4]])P.line('k',1,[a+5,b-6],[a,b]);
       P.line('k',9,[22,22],[25,13]);const w=f?-1.4:1.2;P.poly(c,[20,17],[11,13+w],[6.6,16+w],[10.6,17.6],[8.6,21+w],[19,21]);P.poly(c,[19.4,16],[29.6,17],[29,21],[18.6,20.4]);
       P.el('k',25.6,11,6,5.6);P.shape('y',[29.4,8.6],[39,8.4,45,18],[45.4,19.6],[38,14.6,29.4,13.6]);P.shape('o',[29.4,13.4],[37,14.6,42,18.4],[36,18.6,28.6,15.4]);P.shape('r',[25,7],[25,.6,33,.4],[39,.6,41,-1.4],[41.4,5,34,7],[30,8,28.6,9.6]);P.shape('o',[28,6],[29,2.6,34,2.6],[37,2.6,38.6,1.6],[37,5,32.6,5.4]);P.el('l',26.4,10.2,2.2,2.1);P.el('r',26.6,10.2,1.2,1.2)}),
     b:(c,f)=>fine(46,46,.47,P=>{for(const d of[-1,1]){const up=(d>0)===!!f,X=23+d*4;P.line(d<0?'a':'y',2.4,[X,34],[X+d*.6,up?38:42]);P.line(d<0?'a':'y',1.7,[X-2.4,up?39:43.4],[X+3,up?39:43.4]);P.shape('i',[23+d*7,18],[23+d*18,up?20:23,23+d*17,up?30:34],[23+d*11,33,23+d*6,31])}
-      P.el('k',23,25.6,10.4,10);P.poly('w',[17,31],[29,31],[33,42],[13,42]);P.poly('k',[14.6,36],[31.4,36],[32.4,39.6],[13.6,39.6]);for(const x of[19,23,27])P.line('H',.8,[x,32],[x+(x-23)*.5,42]);P.line('k',9.4,[23,20],[23,12]);P.el('k',23,10.6,6.4,6);
-      P.shape('y',[27.6,10],[34,10,36.4,16],[32,15,28,14.4]);P.shape('r',[17.4,8],[16.6,-.4,23,.6],[29.4,-.4,28.6,8],[23,4.6,17.4,8]);P.shape('o',[20.4,5],[20.6,1.8,23,2.2],[25.4,1.8,25.6,5],[23,3.6,20.4,5]);P.rect(c,16.6,15.6,12.8,3.8);P.poly(c,[25,17],[32,18.6],[35,24],[30.4,23.4],[29,26.6],[23,19.4])})}};
+      TOP.h(P,c)})}};
+// Bodies seen from behind, shared by the runner on the bridge and the rower on the river
+const TOP={e:(P,c)=>{P.poly('w',[12,17],[28,17],[28.6,32],[11.4,32]);P.rect('N',11.4,30.4,17.2,2.6);P.rect('o',12.6,18.6,14.8,12.6);P.rect('n',12.6,23.4,14.8,1.4);P.rect('s',14.4,25.6,11.2,4.4);P.rect('Y',18.6,22.8,2.8,3);P.el('s',20,18,8.4,2.6);for(const x of[14.6,25.4])P.rect('n',x-.8,15.6,1.6,5);
+      P.el('s',20,11,5.8,5.4);P.el('N',20,11.6,6,5);P.rect(c,13.6,14.4,12.8,3.4);P.poly(c,[23,16],[29.6,17.6],[32,22.6],[28,22],[26.6,25],[21.4,18]);
+      P.el('a',20,8,13,2.7);P.shape('y',[12.4,8],[12.8,-.6,16.4,.4],[20,1.8,23.6,.4],[27.2,-.6,27.6,8]);P.rect('n',12.4,5,15.2,2.1);P.el('y',20,7.6,12.4,1.4)},
+  m:(P,c)=>{P.el('o',21,27,9,10);P.el('n',21,26,6.6,8.4);P.el('w',21,34.6,4,2.2);for(const d of[-1,1])P.el('s',21+d*8,10.6,2.2,2.6);P.el('o',21,10.4,8,7.8);P.el('n',21,8.2,6.6,5.8);P.rect(c,13.6,15.4,14.8,3.8);P.poly(c,[24,17],[31,18.6],[34,24],[29.4,23.4],[28,26.6],[22,19.4])},
+  h:(P,c)=>{P.el('k',23,25.6,10.4,10);P.poly('w',[17,31],[29,31],[33,42],[13,42]);P.poly('k',[14.6,36],[31.4,36],[32.4,39.6],[13.6,39.6]);for(const x of[19,23,27])P.line('H',.8,[x,32],[x+(x-23)*.5,42]);P.line('k',9.4,[23,20],[23,12]);P.el('k',23,10.6,6.4,6);
+      P.shape('y',[27.6,10],[34,10,36.4,16],[32,15,28,14.4]);P.shape('r',[17.4,8],[16.6,-.4,23,.6],[29.4,-.4,28.6,8],[23,4.6,17.4,8]);P.shape('o',[20.4,5],[20.6,1.8,23,2.2],[25.4,1.8,25.6,5],[23,3.6,20.4,5]);P.rect(c,16.6,15.6,12.8,3.8);P.poly(c,[25,17],[32,18.6],[35,24],[30.4,23.4],[29,26.6],[23,19.4])}};
+/* ROWING. The boat is a longboat seen from the stern with one paddler. f is the pose: 0 blade in on the left, 1 pulled back
+   on the left, 2 and 3 the same on the right, 4 ducked low under a branch. */
+const MID={e:20,m:21,h:23},ARM={e:['w','s'],m:['o','G'],h:['i','k']};
+function rower(who,c,f){return fine(72,64,.47,P=>{
+  const duck=f===4,sd=f<2?-1:1,pull=f%2,[sl,hd]=ARM[who],X=q=>36+sd*q,m=(...a)=>a.map(([x,y,...r])=>r.length?[72-x,y,72-r[0],r[1]]:[72-x,y]);
+  P.g.save();P.g.translate(0,12);P.g.scale(1,.803);                                                          // foreshortened, so the bow does not reach far ahead of where you are
+  P.shape('N',[36,1],[52,20,51,42],[50,56,45,61],[27,61],[22,56,21,42],[20,20,36,1]);                       // hull
+  P.shape('q',[36,4],[50.4,21,49.4,42],[48.6,53,45,57],[27,57],[23.4,53,22.6,42],[21.6,21,36,4]);
+  P.shape('n',[36,9.6],[47.4,23,46.6,42],[46,52,43.6,56],[28.4,56],[26,52,25.4,42],[24.6,23,36,9.6]);
+  P.shape('N',[36,14],[45.4,26,44.6,42],[44,56],[28,56],[27.4,42],[26.6,26,36,14]);P.poly('q',[30,24],[42,24],[43,27],[29,27]);
+  P.poly('r',[36,0],[39,5],[36,10],[33,5]);P.poly('y',[36,2.6],[37.6,5],[36,7.4],[34.4,5]);P.g.restore();                  // painted prow
+  const top=duck?[X(6),44]:[X(-3),pull?29:26],low=duck?[X(17),45.4]:pull?[X(18.4),45]:[X(18),37],tip=duck?[X(27),46.4]:pull?[X(26.6),55]:[X(27.6),43];
+  P.line('N',3.2,top,tip);P.line('s',1.8,top,tip);
+  const a=Math.atan2(tip[1]-low[1],tip[0]-low[0]);P.el('N',tip[0],tip[1],8,4.4,a);P.el('Y',tip[0],tip[1],6.8,3.2,a);P.line('a',.9,[tip[0]-5*Math.cos(a),tip[1]-5*Math.sin(a)],[tip[0]+5*Math.cos(a),tip[1]+5*Math.sin(a)]);
+  const dy=duck?33:23;if(!duck)P.line(sl,4.8,[X(-7),dy+20],[X(-12.4),dy+14],[X(-5),dy+9]);         // far arm, then body, then the arm on the shaft
+  P.clip(g=>g.rect(0,-9,72,66),()=>{P.g.translate(36-MID[who],dy);TOP[who](P,c)});
+  P.line(sl,4.8,[X(7),dy+20],[X(12.6),dy+(duck?19:pull?25:18.6)],low);P.el(hd,low[0],low[1],2.4);
+  P.shape('N',[21.8,47],[23,57,27,62],[45,62],[49,57,50.2,47],[47,53,44,54.4],[28,54.4],[25,53,21.8,47]);     // stern, in front of the hips
+  P.shape('n',[24,53],[26,57,28,60.4],[44,60.4],[46,57,48,53],[46,56,44,56.4],[28,56.4],[26,56,24,53]);P.rect('q',28,54.4,16,1.6);for(const x of[31,36,41])P.poly('y',[x,56.6],[x+1.6,58.4],[x,60.2],[x-1.6,58.4])})}
 const VINE=P=>{const X=(y,p,a)=>19+a*Math.sin(y*.145+p),path=(p,a,y0,y1)=>Array.from({length:Math.floor((y1-y0)/3)+1},(_,i)=>[X(y0+i*3,p,a),y0+i*3]);
   P.line('N',4,...path(Math.PI,4.4,0,134));P.line('n',2.4,...path(Math.PI,4.4,0,134));for(let i=0;i<7;i++){const y=i*21.7;P.line('d',5,...path(0,4.4,y,Math.min(y+12,136)));P.line('e',3,...path(0,4.4,y,Math.min(y+12,136)))}P.line('d',4.6,...path(0,4.4,120,137));P.line('e',2.8,...path(0,4.4,0,137));
   for(let i=0;i<9;i++){const y=5+i*15,s=i%2?1:-1,x=X(y,0,4.4)+s*2;P.line('F',1.2,[x-s*2,y-2],[x+s*3,y]);leaf(P,x+s*2,y,12.5,s>0?.42:Math.PI-.42);if(i%3===1)leaf(P,x+s,y+4,8.5,s>0?1.05:Math.PI-1.05,'f','g');P.poly('w',[X(y+8,0,4.4)-s*2,y+6.4],[X(y+8,0,4.4)-s*6,y+8.6],[X(y+8,0,4.4)-s*2,y+10])}
   P.line('e',2.6,[X(134,0,4.4),134],[19,143,24,143],[28,142.6,26,138.6]);P.poly('w',[17,136],[12.6,139],[17.4,140])},vineSprite=()=>fine(38,146,.49,VINE);
-for(const k in PEOPLE)for(const c of'rb'){const q=PEOPLE[k];RUN[k].spr[c]={a:[q.a(c,0),q.a(c,1)],b:[q.b(c,0),q.b(c,1)],s:q.s?q.s(c):null}}
+for(const k in PEOPLE)for(const c of'rb'){const q=PEOPLE[k];RUN[k].spr[c]={a:[q.a(c,0),q.a(c,1)],b:[q.b(c,0),q.b(c,1)],s:q.s?q.s(c):null,o:[0,1,2,3,4].map(f=>rower(k,c,f))}}
 // Swap in the finely beaded obstacles and pickups (they need bigCroc and hash, defined above)
 for(const k in TOKENS)S[k]=TOKENS[k]();S.vine=vineSprite();Object.assign(S,{cro:crocSprite(.6,.36),open:crocSprite(.86,.44),gr:gate2('r',48),gb:gate2('b',48),grT:gate2('r',95),gbT:gate2('b',95)});
 
