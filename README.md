@@ -20,6 +20,8 @@ Scores are kept in Cloud Firestore and expire 24 hours after they are saved. Any
 
 The Firebase settings in `index.html` are public by design. Never add a service account key to this repository.
 
-## Credits
+## Credits and copyright
+
+Created by Kiu Kwan Tai. Copyright (c) 2026 Kiu Kwan Tai. All rights reserved. See `LICENSE`.
 
 Lettering: Gabarito, Copyright 2023 The Gabarito Project Authors, under the SIL Open Font License 1.1 (https://scripts.sil.org/OFL). It is built into `index.html`.

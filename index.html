@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Jungle Explorer. Copyright (c) 2026 Kiu Kwan Tai. All rights reserved. -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jungle Explorer</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="author" content="Kiu Kwan Tai"><meta name="copyright" content="Copyright 2026 Kiu Kwan Tai. All rights reserved.">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jungle Explorer"><meta name="theme-color" content="#1C1518">
 <meta name="claude:search" content="An endless runner inspired by Sarawak beadwork: beaded patches of explorers, crocodiles and bats run across plain coloured cloth. Jump, slide, dash and flip gravity on the beat, switching between a side-scrolling jungle trail and a three-lane river or bridge. Playing in time builds the music. Several ways to play for events, with a session length you choose: timed sprint, two-player duel, crocodile survival, relay, crowd beat and a knockout bracket, with a self-running booth screen. Players put their names on a shared leaderboard. Keyboard, touch and controller. A rhythm runner like the dinosaur game crossed with a lane runner.">
 <style>
@@ -88,10 +90,11 @@ input:focus-visible{outline:3px solid var(--y);outline-offset:3px}
   <div class="brand" data-brand hidden></div>
   <div id="runners" role="group" aria-label="Choose a runner"></div>
   <div class="row"><button class="go" id="bStart">Start run</button><button id="bModes">More games</button><button id="bBoard">Leaderboard</button><button id="bSet0">Settings</button><button id="bLearn">How to play</button><p id="tagline">Move on the beat to build the music.</p></div>
+  <p id="copy">© 2026 Kiu Kwan Tai</p>
 </div>
 <style>
 #bFull{position:fixed;right:calc(18px + var(--sr));top:calc(18px + var(--st));clip-path:none;background:var(--deep);display:flex;align-items:center;gap:10px;padding:8px 16px}#bFull svg{width:22px;height:22px}
-.tall #bFull span{display:none}.tall #bFull{right:12px;top:auto;bottom:calc(var(--menuh,50vh) + 12px);padding:8px 13px}
+.tall #bFull span{display:none}.tall #bFull{right:12px;top:auto;bottom:calc(var(--menuh,55vh) + 12px);padding:8px 13px}
 .tall #bFull{right:auto;left:calc(14px + var(--sl))}.low #bFull span{display:none}.low #bFull{padding:8px 13px}</style>
 <div id="foot" hidden><button id="bFull" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Full screen</span></button></div>
 
@@ -231,7 +234,7 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
     <p class="how">Use the same event name and session length on every screen. During an event, hold the event name or logo on the start page for two seconds, or press Shift and E, to come back here.</p>
     <div class="row"><button id="eFull">Full screen</button></div>
   </section>
-  <div class="row"><button class="go" id="bBack">Done</button></div>
+  <div class="row"><button class="go" id="bBack">Done</button></div><p class="how">Jungle Explorer. Created by Kiu Kwan Tai. © 2026 Kiu Kwan Tai. All rights reserved.</p>
 </div></div>
 
 <div id="over" class="panel" hidden><div>
@@ -326,11 +329,24 @@ body:not(.touch) #d1,body:not(.touch) #d2{display:none}
 <div id="learn" hidden><div id="lnBoard" class="plank"><div id="lnKey"></div><b id="lnTitle"></b><p id="lnSay" role="status"></p></div><div id="lnFoot"><button id="bSkip">Skip tutorial</button></div></div>
 <div id="ready" class="panel" hidden><div><i class="vine" aria-hidden="true"></i><i class="vine" aria-hidden="true"></i><h2 class="plank">You are ready!</h2><div id="rules" style="display:grid;gap:7px"></div><div class="row"><button class="go" id="bReady">Start run</button><button id="bRelearn">Practise again</button></div></div></div>
 
+<style>
+#copy{position:fixed;right:calc(20px + var(--sr));bottom:calc(14px + var(--sb));font-size:15px;color:var(--soft)}.tall #copy{position:static;text-align:center;font-size:14px;margin-top:-4px}.low #copy{font-size:13px;bottom:calc(8px + var(--sb))}
+#egg{background:#296663 center bottom/cover;overflow:hidden}#egg>div{max-width:760px;min-height:100%;margin:0 auto;align-content:center;position:relative;z-index:0;gap:9px;text-align:center}#egg>div>*{position:relative}#egg .vine{position:absolute;top:-100vh;bottom:50%;width:30px;background:var(--vine) 0 100%/30px auto repeat-y}#egg .vine:nth-child(1){left:9%}#egg .vine:nth-child(2){right:9%}
+#egg .plank{padding:15px 28px 18px;font-size:clamp(19px,2.6vw,25px);font-weight:700;line-height:1.3}#egg h2.plank{padding:24px 28px 27px}#egg h2 canvas{width:100%;height:auto;display:block}#egg .crew{display:flex;justify-content:center;align-items:end;gap:clamp(18px,6vw,56px);margin:14px 0 2px}#egg .crew img{height:clamp(74px,15vh,124px);animation:hop .56s ease-out infinite alternate}#egg .crew img:nth-child(2){animation-delay:.18s}#egg .crew img:nth-child(3){animation-delay:.36s}
+#egg .row{justify-content:center}#beads{position:absolute!important;z-index:-1;inset:0;pointer-events:none}#beads i{position:fixed;top:-24px;border-radius:32%;box-shadow:inset 0 -3px 0 rgba(28,21,24,.25),inset 0 3px 0 rgba(255,255,255,.35);animation:drop linear infinite}
+@keyframes hop{to{transform:translateY(-20px)}}@keyframes drop{to{transform:translateY(calc(100vh + 60px)) rotate(420deg)}}
+@media(max-height:560px){#egg .plank{padding:8px 24px 10px;font-size:17px}#egg h2.plank{padding:12px 24px 14px}#egg .crew{margin:0}#egg .crew img{height:48px}#egg{padding-block:14px}#egg h2 canvas{width:min(100%,460px);margin:auto}#egg .go{min-height:46px;font-size:19px}#egg>div{gap:6px}}
+</style>
+<div id="egg" class="panel" hidden><div><i class="vine" aria-hidden="true"></i><i class="vine" aria-hidden="true"></i><p class="plank">You found the secret! This game was created by</p><h2 class="plank" aria-label="Kiu Kwan Tai"><canvas id="eggName" aria-hidden="true"></canvas></h2><p class="plank">Thank you for playing Jungle Explorer.<br>© 2026 Kiu Kwan Tai</p><div class="crew" id="eggCrew" aria-hidden="true"></div><div class="row"><button class="go" id="bEgg">Back to the jungle</button></div><div id="beads" aria-hidden="true"></div></div></div>
+
 <div id="count" hidden></div>
 
 <script>
 /* =====================================================================
    JUNGLE EXPLORER
+   Created by Kiu Kwan Tai. Copyright (c) 2026 Kiu Kwan Tai. All rights reserved.
+   The Gabarito typeface and the Firebase library belong to their own authors and keep their own licences.
+
    All timing is in BEATS and all sizes in BEAD UNITS, so physics, obstacles and music can never drift
    apart, whatever the screen. The rules know nothing about drawing.
    Sections: art, canvas, sound, state, course, physics, collision, trail, signs, three lanes, runner,
@@ -652,7 +668,7 @@ const M={mirror:true},S={log:spr(ART.LOG),pit:spr(ART.PIT,M),tot:spr(ART.TOT,M),
   shut:spr(['......ggg','.....gkgg','....wgggg','.....gggg','....wgggg','.....ggeg','....wgggg','....ggggg','...wggegg','....ggggg','..ggggggg','.gyyggegg','.gykggggg','.gyyggegg','..ggggggg','..ggegegg','.gggggggg','gggegegeg'].join('\n'),M),
   back:spr(rowsOf(17,34,(x,y)=>(x===0||x===16)&&y%2?'.':y%4===1&&(x%4===2)?'e':x===8&&y%3===0?'d':'g')),
   open:spr(['..gg........','.gkgw.......','.gggg.......','.ggggw......','..gggg......','..gggggw...p','..ggggg..ppp','...ggggwpppp','...ggggppppp','....gggwpppp','....ggggpppr','...gggggggrr','..gyyggegggg','..gykggggggg','..gyyggegggg','...ggggggggg','...ggegegegg','..gggggggggg'].join('\n'),M)};
-FONT.B??='######.|#######|##...##|##...##|######.|##...##|##...##|#######|######.';FONT.V??='##...##|##...##|##...##|##...##|##...##|##...##|.##.##.|..###..|...#...';
+FONT.K??='##...##|##..##.|##.##..|####...|###....|####...|##.##..|##..##.|##...##';FONT.W??='##...##|##...##|##...##|##...##|##.#.##|##.#.##|#######|###.###|##...##';FONT.B??='######.|#######|##...##|##...##|######.|##...##|##...##|#######|######.';FONT.V??='##...##|##...##|##...##|##...##|##...##|##...##|.##.##.|..###..|...#...';
 function lettering(str,c='y'){                     // titles are beaded too
   const L_=[...str].map(q=>(FONT[q]||FONT[' ']).split('|'));return spr(Array.from({length:9},(_,y)=>L_.map(l=>l[y].replace(/#/g,c)).join('.')).join('\n'))}
 const swapRows=(t,from,rows)=>{const a=t.split('\n');rows.forEach((r,i)=>a[from+i]=r);return a.slice(0,Math.max(from+rows.length,0)).join('\n')};
@@ -1356,14 +1372,14 @@ function menuScene(ph,floor,ridge,cx,R){
 function drawMenu(t){
   bird??=hornbill();name1??=lettering('JUNGLE','w');name2??=lettering('EXPLORER','w');const {tall,low,n}=L,bs=[...document.querySelectorAll('[data-r]')],top=bs[0].getBoundingClientRect().top,rh=parseFloat(getComputedStyle(bs[0]).gridTemplateRows)||168,floor=(top+rh)/n;
   const T=skyAt(opt.calm?.2:.08+t/MENUDAY),logo=!$('menu').querySelector('.brand').hidden,ridge=tall?floor-rh/n-2:floor,q=tall?W*.86/name2.w:Math.min(W*.46/name2.w,low?.95:1.75,(floor-rh/n-8)/27,logo&&!low?Math.max(.8,(floor-(rh*1.04+102)/n-5-L.st)/24.5):9),x=tall?W/2:Math.max(low?26:40,low?0:innerWidth*.05)/n+L.sl+name2.w*q/2,y=(tall?6:low?4:logo?5:8)+L.st;
-  const y0=tall?y+24*q+(logo?90/n:1):low?5:6,clear=tall?W*.74:W-1-Math.max(bs[2].getBoundingClientRect().right/n-(low?0:12),0),f=Math.min((ridge+7-y0)/108,clear/108),bx=W-54*f+.6,by=ridge+7*f+(opt.calm?0:Math.sin(t/1100)*.4);
+  const y0=tall?y+24*q+(logo?90/n:1):low?5:6,clear=tall?W*.74:W-1-Math.max(bs[2].getBoundingClientRect().right/n-(low?0:12),0),f=Math.min((ridge+7-y0)/108,clear/108),bx=W-54*f+.6,by=ridge+7*f+(opt.calm?0:Math.sin(t/1100)*.4)-Math.max(0,1-(performance.now()-(scene.poke??-9999))/260)*2.4;
   const R=tall?6.2:low?7:9.5,low0=y+24.5*q,cx=tall?W*.2:bx-54*f-R*1.3,peak=tall?low0+(logo?66/n:5)+R:low?ridge*.5:Math.min(low0+R+3,ridge-R*2.2);
   const A_=menuScene(T.i,floor,ridge,cx,R),B_=T.i===T.j?A_:menuScene(T.j,floor,ridge,cx,R),blit=k=>{g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(A_[k],0,0);if(T.t>0&&B_!==A_){g.globalAlpha=T.t;g.drawImage(B_[k],0,0)}g.restore()};
   if(T.i===T.j)for(let k=0;k<3;k++)if(k!==T.i&&k!==1)scene.ph[k]=null;if(T.i===T.j&&!scene.ph[1]&&t>1500)menuScene(1,floor,ridge,cx,R);                    // the next painting is made ready while nothing is changing
   box(T.sky,0,0,W,H);orbs(T,cx,peak,R,ridge);blit('back');
   if(T.night<.9){g.globalAlpha=.055*(1-T.night);for(const [x,w,q] of[[.18,9,30],[.42,14,38],[.63,7,34],[.8,12,40]])fill('#FFF6D2',[[W*x+q*.6,0],[W*x+q*.6+w*.5,0],[W*x-q*.3+w*1.5,ridge],[W*x-q*.3-w*.5,ridge]]);g.globalAlpha=1}
   // the hornbill rises from behind the bushes, always whole inside the screen
-  if(f>.28){put(bird,bx,by,f);if(!opt.calm&&mod(t,4300)<130){const q=.72*f;oval(INK,bx+(EYE[0]-75)*q,by-(150-EYE[1])*q,6*q,5.6*q)}}blit('front');
+  if(f>.28){put(bird,bx,by,f);scene.bird=[(bx-46*f)*n,(by-106*f)*n,(bx+40*f)*n,(by-22*f)*n];if(!opt.calm&&mod(t,4300)<130){const q=.72*f;oval(INK,bx+(EYE[0]-75)*q,by-(150-EYE[1])*q,6*q,5.6*q)}}blit('front');
   if(T.night>.1&&!opt.calm)for(let i=0;i<14;i++){g.globalAlpha=T.night*(.4+.4*Math.sin(t/500+i*2));oval('#BFE8B0',mod(hash(i+3)*W+Math.sin(t/2600+i)*5,W),ridge-2-hash(i+9)*16+Math.sin(t/1700+i*3)*1.5,.5,.5)}g.globalAlpha=1;
   bs.forEach((b,i)=>{const c=b.getBoundingClientRect(),k=b.dataset.r,on=k===opt.who,R=RUN[k].spr.r,z=rh/n/26*(on?1.08:.86),X=(c.left+c.width/2)/n,beat=t/600,hop=on&&!opt.calm?Math.abs(Math.sin(beat*Math.PI))*2.2:0;
     oval('rgba(20,14,18,.4)',X,floor+1,8*z,1.7*z);put(R.a[on&&!opt.calm?mod(Math.floor(t/150),2):0],X,floor+.6-hop,z,{edge:on?BONE:INK})});
@@ -1551,7 +1567,7 @@ function dressBoard(){                             // the beaded title, the wood
       for(let q=0;q<3;q++)for(const [y,d,l] of[[12,1,11],[33,-1,10],[55,1,9.5],[76,-1,11]])leaf(P,X(y+q*86,0)+d*1.5,y+q*86,l,d>0?.5:Math.PI-.5,y%2?'f':'g','F')}),n=5,p=patch(S3,INK,n),v=mk(p.width,86*n);v.getContext('2d').drawImage(p,0,-(86+S3.pad)*n);
   const st=document.documentElement.style;st.setProperty('--grain',`url(${w.toDataURL()})`);st.setProperty('--vine',`url(${v.toDataURL()})`)}
 function woods(){                                  // the forest behind the leaderboard, at the hour the run ended
-  for(const e of[$('slotO'),$('board'),$('ready')]){const w=e.clientWidth,h=Math.min(e.clientHeight,innerHeight*1.3);if(!w||!h)continue;const T=tone('trail',e.id==='ready'?.1:e.id==='board'?(opt.calm?.1:(.08+performance.now()/MENUDAY)%1):hour()),key=[w,h,T.u].join();if(e.dataset.k===key)continue;e.dataset.k=key;
+  for(const e of[$('slotO'),$('board'),$('ready'),$('egg')]){const w=e.clientWidth,h=Math.min(e.clientHeight,innerHeight*1.3);if(!w||!h)continue;const T=tone('trail',e.id==='ready'||e.id==='egg'?.1:e.id==='board'?(opt.calm?.1:(.08+performance.now()/MENUDAY)%1):hour()),key=[w,h,T.u].join();if(e.dataset.k===key)continue;e.dataset.k=key;
     const was=[g,W,H,U,lite],n=clamp(h/100,4,9),c=mk(w,h);g=c.getContext('2d');U=n;W=w/n;H=h/n;lite=0;g.setTransform(n,0,0,n,0,0);const gy=H-13;box(T.sky,0,0,W,H);jungle(T,37,0,gy);ground(T,37,gy);[g,W,H,U,lite]=was;e.style.backgroundImage=`url(${c.toDataURL('image/jpeg',.9)})`}}
 function drawBoard(){
   drawTabs();const loc=isLocal(),all=loc?localBoard():standing(),mineI=all.findIndex(q=>(q.mine||q.log)&&LB.me&&q.n.toLowerCase()===LB.me.toLowerCase()),rows=all.slice(0,LB.staff?200:10);if(mineI>=10)rows.push(all[mineI]);dressBoard();
@@ -1649,6 +1665,17 @@ function readyScreen(){
   store.set('learned',true);G.state='ready';G.lock=performance.now()+500;const pic=(k,edge)=>`<img alt="" src="${patch(S[k],edge,3).toDataURL()}">`,m=school.m,t=dev==='touch',rules=[[pic('ban',EDGE.loot)+pic('coi',EDGE.loot),'Yellow things are points. Collect them.'],[pic(m==='survival'?'cro':'log',BONE)+pic('bou',BONE),'Anything else with a white edge hurts. Keep away.']];
   if(m!=='survival')rules.push([pic('gr',BONE)+pic('gb',BONE),'Match your scarf to the gate. Dash swaps red and blue.']);rules.push(['<i></i><i></i><i></i>','Move on the beat. The better your timing, the more music you hear.']);
   $('rules').innerHTML=rules.map(([a,b])=>`<div class="rule plank"><span>${a}</span>${b}</div>`).join('');$('bReady').textContent=m==='free'?'Start run':'Play '+MODES[m].name;show('ready');if(dev==='pad')$('bReady').focus({preventScroll:true})}
+/* A SECRET. Tap the big hornbill on the start page five times, or type kiu there, to meet the creator of the game. */
+let pokes=[],typed='',eggT;
+function egg(){
+  initAudio();dressBoard();pokes=[];typed='';const n=patch(lettering('KIU KWAN TAI','y'),INK,10),c=$('eggName');c.width=n.width;c.height=n.height;c.getContext('2d').drawImage(n,0,0);
+  $('eggCrew').innerHTML=['m','e','h'].map(k=>`<img alt="" src="${patch(RUN[k].spr.r.a[0],BONE,5).toDataURL()}"${opt.calm?' style="animation:none"':''}>`).join('');
+  $('beads').innerHTML=opt.calm?'':Array.from({length:46},(_,i)=>{const z=10+hash(i+3)*13;return`<i style="left:${(hash(i+11)*100).toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;background:${[C.r,C.y,C.b,C.g,C.w,C.o,C.l][i%7]};animation-duration:${(3+hash(i+23)*3.4).toFixed(2)}s;animation-delay:-${(hash(i+37)*6).toFixed(2)}s"></i>`}).join('');
+  G.state='egg';G.lock=performance.now()+700;show('egg');sfx.drop();[0,2,4,5,7,9,10].forEach((d,i)=>pluck(deg(d),now()+.15+i*.11,.4));clearTimeout(eggT);eggT=setTimeout(eggOff,20000);if(dev==='pad')$('bEgg').focus({preventScroll:true})}
+function eggOff(){clearTimeout(eggT);$('beads').innerHTML='';if(G.state==='egg')menu()}
+addEventListener('pointerdown',e=>{const b=scene.bird;if(G.state!=='menu'||$('menu').hidden||!b||e.target.closest?.('button'))return;if(e.clientX<b[0]||e.clientX>b[2]||e.clientY<b[1]||e.clientY>b[3]){pokes=[];return}
+  const t=performance.now();pokes=pokes.filter(q=>t-q<4000);pokes.push(t);scene.poke=t;initAudio();pluck(deg(4+pokes.length*2),now(),.35);if(pokes.length>=5)egg()});
+addEventListener('keydown',e=>{if(G.state==='egg'){if(['Escape','Space','Enter'].includes(e.code)&&performance.now()>G.lock)eggOff();e.preventDefault();e.stopImmediatePropagation();return}if(G.state!=='menu'||$('menu').hidden||e.key?.length!==1)return;typed=(typed+e.key.toLowerCase()).slice(-3);if(typed==='kiu')egg()});
 function again(){const m=G.mode;m==='relay'?newRun(false,'relay'):newRun(false,m)}
 function openLobby(m){
   lobbyFor=m;const f=$('lForm');$('lTitle').textContent=MODES[m].name;$('lHow').textContent=MODES[m].line;$('lNote').textContent='';
@@ -1984,7 +2011,7 @@ function nav(d){const f=focusables(),i=f.indexOf(document.activeElement);f[mod(i
 
 // ---------------------------------------------------------------- screens
 function show(id){                                 // one screen at a time; the HUD stays under the pause screen
-  if(id==='hud'&&DUEL)id='duelHud';document.activeElement?.blur?.();for(const q of['hud','duelHud','menu','foot','pause','settings','over','board','count','modes','lobby','hand','win','bracket','attract','clap','ready'])$(q).hidden=!(q===id||q==='foot'&&id==='menu'||q===(DUEL?'duelHud':'hud')&&id==='pause');const p=$(id);if(p.classList.contains('panel'))p.scrollTop=0;if(id==='over'||id==='board'||id==='ready')woods();const ln=id==='hud'&&G.mode==='learn';$('learn').hidden=!ln;document.documentElement.classList.toggle('learning',ln)}
+  if(id==='hud'&&DUEL)id='duelHud';document.activeElement?.blur?.();for(const q of['hud','duelHud','menu','foot','pause','settings','over','board','count','modes','lobby','hand','win','bracket','attract','clap','ready','egg'])$(q).hidden=!(q===id||q==='foot'&&id==='menu'||q===(DUEL?'duelHud':'hud')&&id==='pause');const p=$(id);if(p.classList.contains('panel'))p.scrollTop=0;if(id==='over'||id==='board'||id==='ready'||id==='egg')woods();const ln=id==='hud'&&G.mode==='learn';$('learn').hidden=!ln;document.documentElement.classList.toggle('learning',ln)}
 function menu(){if(DUEL)endDuel();match=null;LB.staff=false;G.state='menu';brand();show('menu');layout();if(dev==='pad')$('bStart').focus({preventScroll:true})}
 function pause(){if(G.state!=='play'||G.dead)return;G.state='pause';G.held=false;show('pause');
   $('keys').textContent=DUEL?`Top player. ${howTo('top')}. Bottom player. ${howTo('low')}.`:dev==='touch'?'Tap to jump, swipe down to slide, swipe sideways to change lane.':(dev==='pad'?howTo('pad')+'. The stick changes lane.':howTo('solo')+', sound: '+keyName(ctl.solo.mute[0])+'.');$('bQuit').textContent=G.mode==='learn'?'Skip tutorial':'End run';$('gateHelp').hidden=!G.hasDash;$('bResume').focus()}
@@ -2007,7 +2034,7 @@ for(const [b,f] of[['bSet0','menu'],['bSet1','pause']])click(b,()=>{back=f;show(
 click('bBack',()=>{stopTest();hear=null;LB.staff=false;if(back==='menu'){menu();$(evOn()?'bStart':'bSet0').focus()}else{show(back);$('bSet1').focus()}});
 $('setTabs').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(b)tab(b.dataset.set)});
 const keyWho=k=>{who_=k;hear=null;document.querySelectorAll('[data-kw]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kw===k));$('keyNote').textContent='';drawMap(k)};keyWho('solo');$('keyWho').addEventListener('click',e=>{const b=e.target.closest('[data-kw]');if(b)keyWho(b.dataset.kw)});
-click('bSkip',learnt);click('bReady',learnt);click('bRelearn',()=>learn(school.m,afterLearn));click('bLearn',()=>{const m=evOn()&&!['duel','bracket'].includes(ev.mode)?ev.mode:'free';learn(m,()=>startMode(evOn()?ev.mode:m))});
+click('bEgg',eggOff);click('bSkip',learnt);click('bReady',learnt);click('bRelearn',()=>learn(school.m,afterLearn));click('bLearn',()=>{const m=evOn()&&!['duel','bracket'].includes(ev.mode)?ev.mode:'free';learn(m,()=>startMode(evOn()?ev.mode:m))});
 $('nameForm').addEventListener('submit',e=>{e.preventDefault();saveScore()});
 click('bShow',()=>flipSide(!$('over').classList.contains('board')));
 click('bBoard',()=>{if(evOn())LB.tab=Object.keys(TABS).find(k=>TABS[k][1]===ev.mode)||'sprint';$('slotB').append($('scores'));drawBoard();show('board')});click('bBoardX',()=>LB.staff?openEvent():menu());
@@ -2064,7 +2091,7 @@ click('bTest',()=>{if(test)return stopTest();initAudio();$('bTest').textContent=
   test.id=setInterval(()=>{if(!A.ctx)return;const p=performance.now();d??=A.ctx.currentTime-p/1000;const next=t0+test.n*600;if(p>next-opt.lag-120){const t=next/1000+d-opt.lag/1000;if(t>A.ctx.currentTime)thump(t,900,700,.6,.05);test.n++}
     const ph=mod(p-t0,600);$('pulse').style.background=p>t0&&ph<110?'var(--y)':''},16)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('blur',()=>{for(const k in kd)kd[k]=0;release(0);if(DUEL)release(1)});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{layout();if(!$('over').hidden)drawPoster();if(!$('ready').hidden)woods();if(!$('over').hidden||!$('board').hidden){drawBoard();woods()}},60)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{layout();if(!$('over').hidden)drawPoster();if(!$('ready').hidden||!$('egg').hidden)woods();if(!$('over').hidden||!$('board').hidden){drawBoard();woods()}},60)});
 
 // ---------------------------------------------------------------- main loop
 let last=0;
