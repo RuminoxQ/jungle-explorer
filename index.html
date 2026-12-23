@@ -1140,15 +1140,22 @@ function sceneLanes(beat,kind){
   else{deck(beat,T,far);rails(beat,T,far)}
   const live=G.ents.filter(e=>!e.gone&&!e.loot&&!e.done&&e.a-beat<4.2&&e.a-beat>-.3);
   for(const e of live){if(e.t==='gate'||e.t==='branch'||e.t==='snap')continue;const d=e.a-beat;
-    if(river)pool(e.ln,d);else tileAt(ROSE,e.ln-.46,e.ln+.46,d-.36,d+.36);if(e.t==='hole')snapped(e,d,T)}
-  const sn=hunted()&&nextSnap();if(sn&&!sn.done&&beat>sn.c-.8)tileAt(ROSE,sn.ln-.46,sn.ln+.46,-1.6,.12);
+    if(river)pool(e.ln,d,T);else tileAt(ROSE,e.ln-.46,e.ln+.46,d-.36,d+.36);if(e.t==='hole')snapped(e,d,T)}
+  const sn=hunted()&&nextSnap();if(sn&&!sn.done&&beat>sn.c-.8)pool(sn.ln,0,T,-1.1,.16);
   const mine=e=>e.wide||Math.abs(e.ln-G.p.lx)<.6,es=G.ents.filter(e=>!e.gone&&e.t!=='snap'&&e.t!=='hole'&&(!e.done||e.pass)&&e.a-beat<4.2&&e.a-beat>(mine(e)?-.12:e.loot?-.3:-1.1)).sort((a,b)=>b.a-a.a);
   let drawn=false;const me=()=>{cues(null);runner(beat);drawn=true};
   for(const e of es){if(!drawn&&e.a<beat)me();lanesEnt(e,beat)}if(!drawn)me();
   if(hunted())hunter(beat);
 }
-function pool(ln,d){                                 // on water the space to avoid is a churning rose pool
-  for(const [k,c] of[[1,blend(ROSE,'#FFFFFF',.35)],[.93,ROSE]]){g.fillStyle=c;g.beginPath();for(let i=0;i<=28;i++){const t=i/28*Math.PI*2,p=v=>Math.sign(v)*Math.abs(v)**.62,q=1+.03*Math.sin(t*7+d*6),s=zs(Math.max(d+p(Math.sin(t))*.36*k*q,-1.6)),x=xs(ln+p(Math.cos(t))*.46*k*q,s);i?g.lineTo(x,ys(s)):g.moveTo(x,ys(s))}g.fill()}}
+/* On the water the space to avoid is broken water: a bubbling collar of foam round a dark swirl. a..b is its reach in
+   beats, so the crocodile's strike can use a long one. It is as big as the space that really hits you. */
+function pool(ln,d,T,a=-.34,b=.34){
+  const t=opt.calm?0:G.beat,long=b-a>1,sd=(long?0:Math.round((d+G.beat)*2)*7)+ln*31,mid=(a+b)/2,ry=(b-a)/2,at=(q,k)=>{const s=zs(Math.max(d+mid+Math.sin(q)*ry*k,-1.6));return[xs(ln+Math.cos(q)*.44*k,s),ys(s),s]};
+  const foam=blend(T.lane2,'#FFFFFF',.82),soft=blend(T.lane2,'#FFFFFF',.42),deep=blend(T.lane,INK,.42),deeper=blend(T.lane,INK,.62),N=(lite?16:24)*(long?2:1);
+  const ring=(c,k,grow,seed)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<N;i++){const q=i/N*Math.PI*2,[x,y,s]=at(q,k),m=(1.5+hash(sd+i*3+seed)*1.5+.35*Math.sin(t*Math.PI+i*2.1))*grow*s;g.moveTo(x+m,y);g.ellipse(x,y,m,m*.72,0,0,7)}g.fill()};
+  const disc=(c,k)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<=28;i++){const [x,y]=at(i/28*Math.PI*2,k);i?g.lineTo(x,y):g.moveTo(x,y)}g.fill()};
+  ring(soft,1,1.25,5);ring(foam,.95,.95,0);disc(deep,.93);disc(deeper,.66);
+  g.strokeStyle=soft;g.lineCap='round';for(let h=0;h<3;h++){const k=.8-h*.2,o=t*.9*(1-h*.15)+h*2.2+sd;g.lineWidth=.55*zs(d);g.beginPath();for(let i=0;i<=10;i++){const [x,y]=at(o+i*.17,k);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}g.lineCap='butt'}
 function snapped(e,d,T){                            // four boards broken through: splintered stubs, one plank left hanging
   const P=(u,q)=>{const s=zs(Math.max(q,-1.6));return[xs(e.ln+u,s),ys(s)]},seed=Math.round(e.c)*7+e.ln*31,under=tone('river',T.u),deep=blend(under.lane2,INK,.2),pale=blend(T.lane2,'#E8C79A',.45);
   fill(blend(under.lane,INK,.55),[P(-.42,d-.3),P(-.42,d+.3),P(.42,d+.3),P(.42,d-.3)]);g.strokeStyle=deep;g.lineWidth=.6*zs(d);for(const q of[-.12,.02,.16]){const [x,y]=P(-.16+hash(seed+q*50)*.12,d+q),m=zs(d);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+2*m,y-1.2*m,x+4*m,y);g.quadraticCurveTo(x+6*m,y+1.2*m,x+8*m,y);g.stroke()}
