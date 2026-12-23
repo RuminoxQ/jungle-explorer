@@ -157,6 +157,9 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
 </div></div>
 
 <style>
+#gList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}#gList div{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 14px;align-items:center;background:var(--dim);padding:10px 14px 11px 10px}#gList i{grid-row:1/3;width:62px;height:62px;display:grid;place-items:center;background:var(--w);color:var(--k);font-style:normal}#gList svg{width:40px;height:40px;display:block}#gList b{font-size:19px;align-self:end}#gList span{font-size:16px;color:var(--soft);line-height:1.25;align-self:start}
+#gTry{grid-column:1/-1;position:relative;height:190px;background:var(--sea);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;cursor:pointer;margin-top:6px}#gSay{font-size:26px;text-align:center;padding:0 16px;pointer-events:none}#gTry.hit{background:var(--y);color:var(--k)}#gMark{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:5px solid var(--w);opacity:0;pointer-events:none}#gTry.down #gMark{opacity:.9}#sUp{min-height:48px;min-width:130px;font:700 19px Gabarito,sans-serif;color:var(--k);background:var(--w);border:0;border-radius:0;padding:6px 12px}
+.lefty #acts{right:auto;left:calc(14px + var(--sl));flex-direction:column;gap:12px}.lefty .tall #acts{left:16px;right:16px;flex-direction:row-reverse}.bigbtn #acts i,.bigbtn .tall #acts i,.bigbtn .low #acts i,.bigbtn .touch #acts i{width:104px;height:104px}.bigbtn #acts svg{width:44px;height:44px}
 #settings>div{max-width:900px}.lab_{font-size:20px}.wide{grid-column:1/-1;width:100%;min-height:50px;font:700 19px Gabarito,sans-serif;color:var(--k);background:var(--w);border:0;border-radius:0;padding:8px 14px}#fSetup,#ePrev{grid-column:1/-1}#ePrev{margin-top:8px;justify-self:start}#settings section{display:grid;gap:20px}#setTabs button{font-size:20px}
 .map{display:grid}.map>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 16px;align-items:center;border-top:3px solid var(--dim);padding:10px 0}.map b{font-size:20px}
 .map button{clip-path:none;min-width:52px;padding:8px 16px}.map button[aria-label^="Add"]{background:none;box-shadow:inset 0 0 0 3px var(--dim)}.map button.on{background:var(--y);color:var(--k)}.map button.rem{background:none;text-decoration:underline;text-underline-offset:4px}
@@ -166,7 +169,7 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
 </style>
 <div id="settings" class="panel" hidden><div>
   <h2>Settings</h2>
-  <div class="row" id="setTabs"><button data-set="game">Game</button><button data-set="sound">Sound</button><button data-set="keys">Keyboard</button><button data-set="pad">Controller</button><button data-set="event" id="tEvent">Event</button></div>
+  <div class="row" id="setTabs"><button data-set="game">Game</button><button data-set="sound">Sound</button><button data-set="touch">Gestures</button><button data-set="keys">Keyboard</button><button data-set="pad">Controller</button><button data-set="event" id="tEvent">Event</button></div>
   <section data-pane="game">
   <div class="set"><label for="sCalm">Reduce shake and flashing</label><input type="checkbox" id="sCalm"><small>Steady screen, a plain fade when the view changes, no bursts of beads.</small></div>
   <div class="set"><label for="sBeat">Show the beat on screen</label><input type="checkbox" id="sBeat"><small>Lozenges with arrows run toward you and show the next move. Press when one reaches your feet. You can play with the sound off.</small></div>
@@ -178,6 +181,16 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
   <div class="set"><label for="sMus">Music: <output id="oMus"></output></label><input type="range" id="sMus" min="0" max="100" step="5"></div>
   <div class="set"><label for="sFx">Effects: <output id="oFx"></output></label><input type="range" id="sFx" min="0" max="100" step="5"></div>
   <div class="set"><label for="sLag">Sound delay: <output id="oLag"></output></label><span class="row"><span id="pulse" aria-hidden="true"></span><input type="range" id="sLag" min="0" max="350" step="10"></span><small>For Bluetooth headphones. Play the test and move this until the tick lands with the flash.</small><span><button id="bTest">Play the test</button></span></div>
+  </section>
+  <section data-pane="touch" hidden>
+    <p>For phones and tablets. You can touch anywhere on the screen.</p>
+    <div id="gList"></div>
+    <div class="set"><b class="lab_">Try it here</b><small>Tap or swipe in the box to see what the game understands.</small><div id="gTry" role="img" aria-label="Practice area for gestures"><i id="gMark"></i><b id="gSay">Tap or swipe</b></div></div>
+    <div class="set"><label for="sSwipe">Swipe length: <output id="oSwipe"></output></label><input type="range" id="sSwipe" min="8" max="48" step="4"><small>Shorter reacts sooner. Make it longer if taps are taken for swipes.</small></div>
+    <div class="set"><label for="sUp">Swipe up to</label><select id="sUp"><option value="jump">Jump</option><option value="dash">Dash</option></select><small>Dash with a swipe instead of reaching for the button. A tap always jumps.</small></div>
+    <div class="set"><label for="sLeft">Buttons on the left</label><input type="checkbox" id="sLeft"><small>Moves Dash and Flip to the left side, for left-handed players.</small></div>
+    <div class="set"><label for="sBig">Bigger buttons</label><input type="checkbox" id="sBig"><small>Makes Dash and Flip easier to hit.</small></div>
+    <div class="row"><button id="bTouchReset">Reset gestures</button></div>
   </section>
   <section data-pane="keys" hidden>
     <div class="row" id="keyWho"><button data-kw="solo">One player</button><button data-kw="top">Duel, top player</button><button data-kw="low">Duel, bottom player</button></div>
@@ -195,7 +208,7 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
   <section data-pane="event" id="eventPane" hidden>
     <form id="eForm" class="fields" autocomplete="off">
       <div class="set"><label for="eOn">Event screen</label><input type="checkbox" id="eOn"><small>Shows only the main game on the start page and keeps a separate leaderboard for this event.</small></div>
-      <div class="set"><label for="eDemo">Play a demo when nobody is playing</label><input type="checkbox" id="eDemo"><small>When the start page is left alone, the game plays itself and shows the top scores. Off: the start page stays as it is.</small></div>
+      <div class="set"><label for="eDemo">Play a demo when nobody is playing</label><input type="checkbox" id="eDemo"><small>When the start page is left alone, the game plays itself and shows the top scores. Works with the event screen on or off.</small></div>
       <div class="set"><label for="eLearn">Show the tutorial before each game</label><input type="checkbox" id="eLearn"><small>A practice of about 40 seconds for every new player. They can skip it. Duels and brackets start without it.</small></div>
       <div class="two">
         <label>Event name<input id="eName" maxlength="40"></label>
@@ -800,7 +813,7 @@ function schedule(){
 
 // ---------------------------------------------------------------- state
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('jungle.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('jungle.'+k,JSON.stringify(v))}catch(e){}}};
-const opt={calm:matchMedia('(prefers-reduced-motion: reduce)').matches,beat:true,lag:0,vol:80,mus:100,fx:100,stick:.55,rumble:true,swap:false,day:false,all:false,who:'e',...store.get('opt',{})};
+const opt={calm:matchMedia('(prefers-reduced-motion: reduce)').matches,beat:true,lag:0,vol:80,mus:100,fx:100,stick:.55,rumble:true,swap:false,swipe:16,up:'jump',left:false,big:false,day:false,all:false,who:'e',...store.get('opt',{})};
 if(!RUN[opt.who])opt.who='e';
 let best=+store.get('best',0)||0;
 const saveOpt=()=>store.set('opt',opt);
@@ -1314,24 +1327,33 @@ function hornbill(){return fine(150,150,.72,P=>{
   for(const x of[74,90]){P.line('a',3,[x,115],[x-1,119]);for(const q of[-4.5,0,4.5])P.line('y',2.6,[x-1,118],[x-1+q,123.4])}})}
 // The scene behind the menu is painted in two layers, back and front, and only repainted when the light changes.
 let scene={};
-function menuScene(T,floor,ridge){
-  const key=[W,H,U,floor,ridge].map(q=>Math.round(q*20)).join()+T.u+$('menu').className+$('menu').querySelector('.brand').hidden;if(scene.key===key)return scene;const was=g,F=tone('river',T.u),layer=f=>{const c=mk(W*U,H*U);g=c.getContext('2d');g.setTransform(U,0,0,U,0,0);f();return c};
+/* The start page holds a painting for day, dusk and night. As the hour changes one is laid over the other a little more
+   on every frame, while the sky, sun and moon are drawn live, so nothing jumps. Only the two in use are kept. */
+const PHASE_U=[.1,.46,.7],MENUDAY=100000;
+function skyAt(u){                                 // which two paintings, how far between them, and the colours of the sky
+  u=mod(u,1);const e=q=>q*q*(3-2*q),[i,j,t]=u<.26?[0,0,0]:u<.4?[0,1,e((u-.26)/.14)]:u<.56?[1,2,e((u-.4)/.16)]:u<.8?[2,2,0]:u<.9?[2,1,e((u-.8)/.1)]:[1,0,e((u-.9)/.1)],a=tone('trail',PHASE_U[i]),b=tone('trail',PHASE_U[j]);
+  return{i,j,t,u,night:a.night*(1-t)+b.night*t,sky:mixed(a.sky,b.sky,t),sun:mixed(a.sun,b.sun,t)}}
+function menuScene(ph,floor,ridge){
+  const key=[W,H,U,floor,ridge].map(q=>Math.round(q*20)).join();if(scene.key!==key){scene.key=key;scene.ph=[]}if(scene.ph[ph])return scene.ph[ph];
+  const T=tone('trail',PHASE_U[ph]),was=g,F=tone('river',T.u),layer=f=>{const c=mk(W*U,H*U);g=c.getContext('2d');g.setTransform(U,0,0,U,0,0);f();return c};
   const row=(y,step,f,cols,seed,x0=0,x1=W)=>{for(let i=0,x=x0;x<x1+step;i++,x+=step*(.75+hash(i+seed)*.5)){const k=hash(i*3+seed);const p=PLANTS[k<.45?0:k<.8?1:2],m=f*(.85+hash(i*5+seed)*.35);g.save();g.translate(x,y+1);g.scale(m*(i%2?1:-1),m);if(p.trunk){g.fillStyle=cols[3]||cols[0];g.fill(p.trunk)}p.part.forEach((c,j)=>{g.fillStyle=cols[j];g.fill(c)});g.restore()}};
   const low_=(y,cols,seed,f=1)=>{for(let i=0,x=-4;x<W+8;i++,x+=9*f*(.7+hash(i+seed)*.7)){const p=PLANTS[hash(i*7+seed)<.5?2:3],m=f*(.7+hash(i+seed*3)*.5);g.save();g.translate(x,y+1);g.scale(m,m);p.part.forEach((c,j)=>{g.fillStyle=cols[j];g.fill(c)});g.restore()}};
-  const back=layer(()=>{box(T.sky,0,0,W,H);const logo=!$('menu').querySelector('.brand').hidden;L.tall?heavens(T,W,ridge,0,8,[W*.78,W*.88,12]):heavens(T,W,ridge,0,L.low?10:16,[W*(L.low?.48:.5),W*(L.low?.56:.6),logo&&L.low?32:L.low?15:20]);
+  const back=layer(()=>{
     const was=lite;lite=0;jungle(T,W*.3+31,0,ridge);lite=was;
-    if(T.night<.9){g.globalAlpha=.055*(1-T.night);for(const [x,w,q] of[[.18,9,30],[.42,14,38],[.63,7,34],[.8,12,40]])fill('#FFF6D2',[[W*x+q*.6,0],[W*x+q*.6+w*.5,0],[W*x-q*.3+w*1.5,ridge],[W*x-q*.3-w*.5,ridge]]);g.globalAlpha=1}
     low_(ridge-1,[T.leaf2,T.leaf2,T.leaf2],23,1.1)});
   const front=layer(()=>{low_(ridge,F.green,41,L.tall?.6:.72);if(ridge<floor-1){box(F.green[0],0,ridge,W,floor-ridge)}
     ground(T,40,floor,false)});
-  g=was;scene={key,back,front};return scene}
+  g=was;return scene.ph[ph]={back,front}}
 function drawMenu(t){
   bird??=hornbill();name1??=lettering('JUNGLE','w');name2??=lettering('EXPLORER','w');const {tall,low,n}=L,bs=[...document.querySelectorAll('[data-r]')],top=bs[0].getBoundingClientRect().top,rh=parseFloat(getComputedStyle(bs[0]).gridTemplateRows)||168,floor=(top+rh)/n;
-  const T=tone('trail',opt.calm?.1:Math.floor((.12+t/60000)*120)/120),logo=!$('menu').querySelector('.brand').hidden,ridge=tall?floor-rh/n-2:floor,q=tall?W*.86/name2.w:Math.min(W*.46/name2.w,low?.95:1.75,(floor-rh/n-8)/27,logo&&!low?Math.max(.8,(floor-(rh*1.04+102)/n-5-L.st)/24.5):9),x=tall?W/2:Math.max(low?26:40,low?0:innerWidth*.05)/n+L.sl+name2.w*q/2,y=(tall?6:low?4:logo?5:8)+L.st;
-  const S_=menuScene(T,floor,ridge),blit=c=>{g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0);g.restore()};blit(S_.back);
+  const T=skyAt(opt.calm?.1:.02+t/MENUDAY),logo=!$('menu').querySelector('.brand').hidden,ridge=tall?floor-rh/n-2:floor,q=tall?W*.86/name2.w:Math.min(W*.46/name2.w,low?.95:1.75,(floor-rh/n-8)/27,logo&&!low?Math.max(.8,(floor-(rh*1.04+102)/n-5-L.st)/24.5):9),x=tall?W/2:Math.max(low?26:40,low?0:innerWidth*.05)/n+L.sl+name2.w*q/2,y=(tall?6:low?4:logo?5:8)+L.st;
+  const A_=menuScene(T.i,floor,ridge),B_=T.i===T.j?A_:menuScene(T.j,floor,ridge),blit=k=>{g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(A_[k],0,0);if(T.t>0&&B_!==A_){g.globalAlpha=T.t;g.drawImage(B_[k],0,0)}g.restore()};
+  if(T.i===T.j)for(let k=0;k<3;k++)if(k!==T.i&&k!==1)scene.ph[k]=null;if(T.i===T.j&&!scene.ph[1]&&t>1500)menuScene(1,floor,ridge);                    // the next painting is made ready while nothing is changing
+  box(T.sky,0,0,W,H);tall?heavens(T,W,ridge,0,8,[W*.78,W*.88,12]):heavens(T,W,ridge,0,low?10:16,[W*(low?.48:.5),W*(low?.56:.6),logo&&low?32:low?15:20]);blit('back');
+  if(T.night<.9){g.globalAlpha=.055*(1-T.night);for(const [x,w,q] of[[.18,9,30],[.42,14,38],[.63,7,34],[.8,12,40]])fill('#FFF6D2',[[W*x+q*.6,0],[W*x+q*.6+w*.5,0],[W*x-q*.3+w*1.5,ridge],[W*x-q*.3-w*.5,ridge]]);g.globalAlpha=1}
   // the hornbill rises from behind the bushes, always whole inside the screen
   const y0=tall?y+24*q+(logo?90/n:1):low?5:6,clear=tall?W*.74:W-1-Math.max(bs[2].getBoundingClientRect().right/n-(low?0:12),0),f=Math.min((ridge+7-y0)/108,clear/108),bx=W-54*f+.6,by=ridge+7*f+(opt.calm?0:Math.sin(t/1100)*.4);
-  if(f>.28){put(bird,bx,by,f);if(!opt.calm&&mod(t,4300)<130){const q=.72*f;oval(INK,bx+(EYE[0]-75)*q,by-(150-EYE[1])*q,6*q,5.6*q)}}blit(S_.front);
+  if(f>.28){put(bird,bx,by,f);if(!opt.calm&&mod(t,4300)<130){const q=.72*f;oval(INK,bx+(EYE[0]-75)*q,by-(150-EYE[1])*q,6*q,5.6*q)}}blit('front');
   if(T.night>.1&&!opt.calm)for(let i=0;i<14;i++){g.globalAlpha=T.night*(.4+.4*Math.sin(t/500+i*2));oval('#BFE8B0',mod(hash(i+3)*W+Math.sin(t/2600+i)*5,W),ridge-2-hash(i+9)*16+Math.sin(t/1700+i*3)*1.5,.5,.5)}g.globalAlpha=1;
   bs.forEach((b,i)=>{const c=b.getBoundingClientRect(),k=b.dataset.r,on=k===opt.who,R=RUN[k].spr.r,z=rh/n/26*(on?1.08:.86),X=(c.left+c.width/2)/n,beat=t/600,hop=on&&!opt.calm?Math.abs(Math.sin(beat*Math.PI))*2.2:0;
     oval('rgba(20,14,18,.4)',X,floor+1,8*z,1.7*z);put(R.a[on&&!opt.calm?mod(Math.floor(t/150),2):0],X,floor+.6-hop,z,{edge:on?BONE:INK})});
@@ -1519,7 +1541,7 @@ function dressBoard(){                             // the beaded title, the wood
       for(let q=0;q<3;q++)for(const [y,d,l] of[[12,1,11],[33,-1,10],[55,1,9.5],[76,-1,11]])leaf(P,X(y+q*86,0)+d*1.5,y+q*86,l,d>0?.5:Math.PI-.5,y%2?'f':'g','F')}),n=5,p=patch(S3,INK,n),v=mk(p.width,86*n);v.getContext('2d').drawImage(p,0,-(86+S3.pad)*n);
   const st=document.documentElement.style;st.setProperty('--grain',`url(${w.toDataURL()})`);st.setProperty('--vine',`url(${v.toDataURL()})`)}
 function woods(){                                  // the forest behind the leaderboard, at the hour the run ended
-  for(const e of[$('slotO'),$('board'),$('ready')]){const w=e.clientWidth,h=Math.min(e.clientHeight,innerHeight*1.3);if(!w||!h)continue;const T=tone('trail',e.id==='ready'?.1:e.id==='board'?(opt.calm?.1:(.12+performance.now()/60000)%1):hour()),key=[w,h,T.u].join();if(e.dataset.k===key)continue;e.dataset.k=key;
+  for(const e of[$('slotO'),$('board'),$('ready')]){const w=e.clientWidth,h=Math.min(e.clientHeight,innerHeight*1.3);if(!w||!h)continue;const T=tone('trail',e.id==='ready'?.1:e.id==='board'?(opt.calm?.1:(.02+performance.now()/MENUDAY)%1):hour()),key=[w,h,T.u].join();if(e.dataset.k===key)continue;e.dataset.k=key;
     const was=[g,W,H,U,lite],n=clamp(h/100,4,9),c=mk(w,h);g=c.getContext('2d');U=n;W=w/n;H=h/n;lite=0;g.setTransform(n,0,0,n,0,0);const gy=H-13;box(T.sky,0,0,W,H);jungle(T,37,0,gy);ground(T,37,gy);[g,W,H,U,lite]=was;e.style.backgroundImage=`url(${c.toDataURL('image/jpeg',.9)})`}}
 function drawBoard(){
   drawTabs();const loc=isLocal(),all=loc?localBoard():standing(),mineI=all.findIndex(q=>(q.mine||q.log)&&LB.me&&q.n.toLowerCase()===LB.me.toLowerCase()),rows=all.slice(0,LB.staff?200:10);if(mineI>=10)rows.push(all[mineI]);dressBoard();
@@ -1820,9 +1842,9 @@ function pilot(plan){                              // plays the signs, on the be
   if(G.p.grav<0){const r=roof();if(r&&G.beat>r.a1+.25)act('flip')}
 }
 function watch(){                                  // every frame while an event is on
-  if(!evOn()||demo)return;const idle=(performance.now()-idleAt)/1000;
+  if(!evOn()&&!ev.demo||demo)return;const idle=(performance.now()-idleAt)/1000;
   if(G.state==='menu'&&!$('menu').hidden){if(ev.demo&&idle>ev.idle)startDemo()}
-  else if((G.state==='over'||G.state==='win'&&!match)&&idle>Math.max(30,ev.idle)||(G.state==='ready'||G.state==='play'&&G.mode==='learn')&&idle>45||(G.state==='pause'||G.state==='hand'||G.state==='menu'&&(!$('lobby').hidden||!$('board').hidden&&!LB.staff))&&idle>90&&!match){LB.me='';menu();poke()}
+  else if((G.state==='over'||G.state==='win'&&!match)&&idle>Math.max(30,ev.idle)||evOn()&&(G.state==='ready'||G.state==='play'&&G.mode==='learn')&&idle>45||evOn()&&(G.state==='pause'||G.state==='hand'||G.state==='menu'&&(!$('lobby').hidden||!$('board').hidden&&!LB.staff))&&idle>90&&!match){LB.me='';menu();poke()}
 }
 function crowdBeat(){                              // big lozenges for the room to clap with
   const b=mod(G.beat,1),n=mod(Math.floor(G.beat),4),R=L.tall?9:L.low?10:15;$('clap').hidden=!(G.beat<0);
@@ -1886,7 +1908,19 @@ function padStatus(l){                              // who is connected, and wha
   if(key===padSeen)return;padSeen=key;$('padHelp').hidden=t.length>0;$('bSwap').hidden=t.length<2;
   $('padList').replaceChildren(...t.map(q=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span'),p=document.createElement('span');b.textContent=q[0];s.textContent=q[1]+(q[3]?'. '+q[3]:'');p.className='press';p.textContent=q[2]||'Press anything to test';p.classList.toggle('lit',!!q[2]);d.append(b,p,s);return d}))}
 let setTab='game';
-function tab(k){setTab=k;hear=null;padSeen='';if(k!=='sound')stopTest();document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===k));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==k);if(k==='keys')drawMap(who_);if(k==='pad'){drawMap('pad');say('pad','')}if(k==='event')fillEvent();}
+const DID={tap:'Tap: jump',hold:'Hold: the hornbill glides',left:'Swipe left: change lane',right:'Swipe right: change lane',slide:'Swipe down: slide',jump:'Swipe up: jump',dash:'Swipe up: dash'};
+function touchUi(){const c=document.documentElement.classList;c.toggle('lefty',opt.left);c.toggle('bigbtn',opt.big)}
+function drawTouch(){                              // the list of gestures, always as they are set now
+  const up='<path d="M24 42V10M12 21L24 9l12 12"/>',dash='<path d="M10 10l14 14-14 14M24 10l14 14-14 14"/>',both='<path d="M6 24h36M14 15l-9 9 9 9M34 15l9 9-9 9"/>',hold='<circle cx="24" cy="24" r="8" fill="currentColor"/><circle cx="24" cy="24" r="18" stroke-dasharray="9 7"/>',flip='<path d="M15 40V9M7 17l8-8 8 8M33 8v31M25 31l8 8 8-8"/>';
+  $('gList').innerHTML=[[GEST.jump,'Tap','Jump'],[hold,'Tap and hold','The hornbill glides'],[GEST.slide,'Swipe down','Slide under things'],[both,'Swipe left or right','Change lane on the river and bridge'],[up,'Swipe up',opt.up==='dash'?'Dash':'Jump, same as a tap'],[dash,'Dash button','Smash crates, swap scarf colour'],[flip,'Flip button','Run on the roof, when there is one']].map(([p,a,b])=>`<div><i>${svg(p)}</i><b>${a}</b><span>${b}</span></div>`).join('');
+  $('sSwipe').value=opt.swipe;$('oSwipe').textContent=opt.swipe<14?'short':opt.swipe<24?'normal':opt.swipe<36?'long':'very long';$('sUp').value=opt.up;$('sLeft').checked=opt.left;$('sBig').checked=opt.big}
+{let q=null,h,w;const b=$('gTry'),tell=k=>{$('gSay').textContent=DID[k];b.classList.add('hit');clearTimeout(w);w=setTimeout(()=>{b.classList.remove('hit');$('gSay').textContent='Tap or swipe'},1300)},at=e=>{const c=b.getBoundingClientRect();$('gMark').style.left=e.clientX-c.left+'px';$('gMark').style.top=e.clientY-c.top+'px'};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();q={x:e.clientX,y:e.clientY};at(e);b.classList.add('down');try{b.setPointerCapture(e.pointerId)}catch(_){}clearTimeout(h);h=setTimeout(()=>{if(q&&!q.used){q.used=true;tell('hold')}},450)});
+  b.addEventListener('pointermove',e=>{if(!q)return;at(e);if(q.used)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;if(Math.hypot(dx,dy)<opt.swipe)return;q.used=true;clearTimeout(h);tell(swipeOf(dx,dy))});
+  const end=()=>{if(!q)return;clearTimeout(h);if(!q.used)tell('tap');q=null;b.classList.remove('down')};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',()=>{clearTimeout(h);q=null;b.classList.remove('down')});
+  const set=(id,ev_,f)=>$(id).addEventListener(ev_,e=>{f(e.target);saveOpt();touchUi();drawTouch()});set('sSwipe','input',e=>opt.swipe=+e.value);set('sUp','change',e=>opt.up=e.value==='dash'?'dash':'jump');set('sLeft','change',e=>opt.left=e.checked);set('sBig','change',e=>opt.big=e.checked);
+  $('bTouchReset').addEventListener('click',()=>{Object.assign(opt,{swipe:16,up:'jump',left:false,big:false});saveOpt();touchUi();drawTouch()});touchUi()}
+function tab(k){setTab=k;hear=null;padSeen='';if(k!=='sound')stopTest();document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===k));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==k);if(k==='keys')drawMap(who_);if(k==='touch')drawTouch();if(k==='pad'){drawMap('pad');say('pad','')}if(k==='event')fillEvent();}
 
 // ---------------------------------------------------------------- input
 const kd={};
@@ -1911,10 +1945,11 @@ addEventListener('pointerdown',e=>{poke();if(demo){e.preventDefault();e.stopProp
 // Touch: wait a moment to tell a tap from a swipe, but judge timing from when the finger landed.
 // Each finger is followed separately, so two people can share one screen.
 const tps=new Map(),st=$('stage');
+const swipeOf=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?opt.up:'slide';
 const tapNow=q=>{if(!q.used){q.used=true;press(q.i,'jump',performance.now()-q.t)}};
 st.addEventListener('pointerdown',e=>{if(G.state!=='play')return;device(e.pointerType==='mouse'?'key':'touch');const q={i:DUEL&&e.clientY>innerHeight/2?1:0,x:e.clientX,y:e.clientY,t:performance.now(),used:false};q.id=setTimeout(()=>tapNow(q),75);tps.set(e.pointerId,q);try{st.setPointerCapture(e.pointerId)}catch(_){}});
-st.addEventListener('pointermove',e=>{const q=tps.get(e.pointerId);if(!q||q.used)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;if(Math.hypot(dx,dy)<16)return;clearTimeout(q.id);q.used=true;const ms=Math.max(0,performance.now()-q.t-30);
-  press(q.i,Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'jump':'slide',ms)});
+st.addEventListener('pointermove',e=>{const q=tps.get(e.pointerId);if(!q||q.used)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;if(Math.hypot(dx,dy)<opt.swipe)return;clearTimeout(q.id);q.used=true;const ms=Math.max(0,performance.now()-q.t-30);
+  press(q.i,swipeOf(dx,dy),ms)});
 const lift=e=>{const q=tps.get(e.pointerId);if(!q)return;clearTimeout(q.id);tapNow(q);tps.delete(e.pointerId);release(q.i)};st.addEventListener('pointerup',lift);st.addEventListener('pointercancel',e=>{const q=tps.get(e.pointerId);if(q){clearTimeout(q.id);tps.delete(e.pointerId);release(q.i)}});
 for(const [b,k,i] of[['bDash','dash',0],['bFlip','flip',0],['d1','dash',0],['d2','dash',1]]){$(b).addEventListener('pointerdown',e=>{e.preventDefault();device(e.pointerType==='mouse'?'key':'touch');press(i,k)});$(b).addEventListener('click',e=>{if(e.detail===0)press(i,k)})}
 // Controllers: read each pad every frame and act on newly pressed buttons. In a duel the first pad is the top player.
