@@ -92,7 +92,7 @@ input:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 <style>
 #bFull{position:fixed;right:calc(18px + var(--sr));top:calc(18px + var(--st));clip-path:none;background:var(--deep);display:flex;align-items:center;gap:10px;padding:8px 16px}#bFull svg{width:22px;height:22px}
 .tall #bFull span{display:none}.tall #bFull{right:12px;top:auto;bottom:calc(var(--menuh,50vh) + 12px);padding:8px 13px}
-</style>
+.tall #bFull{right:auto;left:calc(14px + var(--sl))}.low #bFull span{display:none}.low #bFull{padding:8px 13px}</style>
 <div id="foot" hidden><button id="bFull" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Full screen</span></button></div>
 
 <style>
@@ -1259,38 +1259,61 @@ function mute(v){A.muted=v;vol();$('bMute').innerHTML=`<svg viewBox="0 0 24 24" 
 
 // ---------------------------------------------------------------- start screen
 let bird=null,name1,name2;
-function hornbill(){                               // drawn as shapes once, then turned into a beaded patch
-  const c=mk(104,100),k=c.getContext('2d',{willReadFrequently:true}),dx=2,dy=20,shape=(q,a)=>{k.beginPath();k.moveTo(a[0][0]+dx,a[0][1]+dy);for(const p of a.slice(1))p.length===2?k.lineTo(p[0]+dx,p[1]+dy):k.quadraticCurveTo(p[0]+dx,p[1]+dy,p[2]+dx,p[3]+dy);k.closePath();k.fillStyle=C[q];k.fill()};
-  shape('k',[[0,78],[2,40,14,26],[26,10,46,18],[56,24,54,40],[46,52,44,78]]);shape('w',[[8,78],[10,58,24,50],[36,54,36,78]]);
-  for(let i=0;i<4;i++){const a=60+i*5+dy;k.strokeStyle=C[i%2?'r':'y'];k.lineWidth=2;k.beginPath();k.moveTo(12,a+3);k.lineTo(25,a-4);k.lineTo(38,a+3);k.stroke()}
-  shape('y',[[46,26],[82,16,100,52],[82,40,50,42]]);shape('o',[[50,41],[76,40,94,55],[72,54,50,48]]);
-  shape('r',[[38,18],[40,-2,66,-2],[86,-2,84,-16],[96,8,74,16],[62,20,48,27]]);shape('o',[[44,17],[48,4,66,4],[80,4,86,-6],[84,8,70,11],[56,14,46,20]]);
-  for(const [r,q] of[[6,'l'],[3.4,'r']])shape(q,[[43-r,29],[43,29-r],[43+r,29],[43,29+r]]);
-  const d=k.getImageData(0,0,104,100).data,pal='kwyrol'.split('').map(q=>[C[q],...[1,3,5].map(i=>parseInt(C[q].slice(i,i+2),16))]),b=new Array(104*100).fill('');
-  for(let i=0;i<b.length;i++)if(d[i*4+3]>120)b[i]=pal.reduce((a,p)=>{const e=(p[1]-d[i*4])**2+(p[2]-d[i*4+1])**2+(p[3]-d[i*4+2])**2;return e<a[0]?[e,p[0]]:a},[1e9,''])[1];
-  return {w:104,h:100,b,im:new Map()};
-}
+/* The big hornbill of the start page: the whole bird, perched on a branch that comes in from the right, looking at the
+   title. Same fine beadwork and the same red scarf as the hornbill you can play. EYE is where it blinks. */
+const EYE=[60,40];
+function hornbill(){return fine(150,150,.72,P=>{
+  // tail, behind the branch
+  P.poly('w',[95,100],[114,92],[141,140],[134,149],[122,149]);P.poly('k',[111,121],[127,113],[134,126],[116,136]);for(const q of[0,8,16])P.line('H',.9,[100+q*.8,102-q*.4],[124+q*.9,149-q*.4]);P.line('i',.9,[115,126],[130,118]);
+  // branch
+  P.shape('N',[28,126],[60,114,92,118],[122,121,151,112],[151,130],[120,135,92,131],[60,128,30,130]);P.shape('n',[29,126],[60,115,92,119],[122,122,151,113],[151,124],[120,130,92,126],[60,122,30,128]);P.line('s',1.4,[42,122],[66,117,92,120],[122,123,150,115]);
+  for(const [x,y,l] of[[50,124,12],[72,122.4,14],[104,126,15],[128,124,13]])P.line('N',1,[x,y],[x+l,y+.6]);P.el('N',118,126,4.4,3);P.el('s',118,126,2.2,1.4);P.line('N',4,[44,124],[34,134,30,142]);P.line('n',2.2,[44,124],[34,134,30,142]);
+  for(const [x,y,l,t,a] of[[30,127,15,2.7,'g'],[30,141,14,2.3,'f'],[31,140,13,.9,'g'],[40,131,12,.5,'f'],[34,125,12,-2.4,'f'],[62,127,13,1.9,'g'],[66,127,12,1.1,'f'],[112,131,14,1.9,'g'],[116,132,13,1.1,'f'],[142,127,14,1.7,'f'],[146,115,13,-1.9,'g'],[139,116,12,-1,'f']])leaf(P,x,y,l,t,a,'F');
+  for(const [x,a] of[[58,7],[104,6],[134,8]]){P.el('g',x,118.5+(x>100?1.5:0),a,2.4);P.el('f',x-1,117.6+(x>100?1.5:0),a*.6,1.3)}
+  // body, thigh and folded wing
+  P.shape('k',[70,52],[92,48,108,68],[121,86,114,106],[104,121,82,118],[64,112,60,90],[58,70,70,52]);
+  P.shape('w',[66,98],[74,92,86,102],[94,112,90,120],[80,124,70,118],[64,110,66,98]);for(const [x,y] of[[72,104],[78,109],[72,112],[84,114]])P.line('H',1,[x,y],[x+3,y+4]);
+  P.shape('i',[88,60],[108,64,118,84],[124,100,117,116],[104,114,94,102],[84,86,88,60]);
+  for(const [x,y,l] of[[91,70,14],[93,79,17],[96,88,18],[101,97,15]]){P.line('k',1.6,[x,y],[x+l*.55,y+7,x+l,y+2]);P.line('j',.9,[x+1,y-1.6],[x+l*.55,y+5,x+l-1,y])}P.line('j',1,[92,63],[107,69,115,86]);
+  // neck and head
+  P.line('k',29,[82,68],[74,56,66,44]);P.el('k',63,40,18,16.4);P.line('i',2,[72,30],[80,38,83,50]);P.line('i',1.6,[77,30],[86,40,88,52]);P.line('j',1,[69,28],[74,31,77,36]);
+  // bill: upper half, lower half, the line between
+  P.shape('a',[54,46],[36,49,13,65],[30,62,56,56]);P.shape('o',[55,49],[36,53,16,64],[34,61,56,55]);
+  P.shape('y',[58,27],[30,24,9,65],[28,50,56,48],[60,38,58,27]);P.shape('Y',[55,30],[34,30,18,53],[34,38,54,36]);P.shape('a',[56,44],[32,45,11,63],[30,50,56,48]);P.line('N',1.2,[56,48.4],[32,50,11,64.4]);P.line('N',1.2,[57,28],[61,38,57,54]);
+  // casque, curling up at the front
+  P.shape('m',[70,30],[70,13,48,13],[27,13,17,1],[14,20,30,28],[44,33,58,31]);P.shape('r',[69,27],[67,14,48,14],[28,14,18,3],[17,18,31,25],[46,30,69,27]);P.shape('o',[61,24],[56,18,44,18],[31,17,23,11],[25,19,36,22.6],[48,26,61,24]);P.shape('Y',[53,21.6],[44,19.4,34,18],[42,22.6,53,21.6]);
+  // eye
+  P.el('l',60,40,7.4,6.8);P.el('k',60,40,6,5.6);P.el('r',60,40,4.6,4.3);P.el('k',59.4,40,2.4,2.6);P.rect('w',57.6,37.4,1.6,1.6);
+  // scarf with beaded lozenges, its ends in the wind
+  P.poly('m',[84,70],[104,62],[124,68],[117,73],[126,82],[106,80],[88,79]);P.poly('r',[84,68],[104,60],[124,66],[116,71],[125,79],[106,77],[88,77]);P.line('m',9.6,[56,66.4],[70,77,93,64.4]);P.line('r',8,[56,65],[70,76,93,63]);
+  for(const [x,y] of[[61,68],[69,70.8],[77,70.4],[85,67.4]]){P.poly('y',[x,y-3],[x+3,y],[x,y+3],[x-3,y]);P.poly('m',[x,y-1.1],[x+1.1,y],[x,y+1.1],[x-1.1,y])}
+  // feet on the branch
+  for(const x of[74,90]){P.line('a',3,[x,115],[x-1,119]);for(const q of[-4.5,0,4.5])P.line('y',2.6,[x-1,118],[x-1+q,123.4])}})}
 // The scene behind the menu is painted in two layers, back and front, and only repainted when the light changes.
 let scene={};
 function menuScene(T,floor,ridge){
   const key=[W,H,U,floor,ridge].map(q=>Math.round(q*20)).join()+T.u+$('menu').className+$('menu').querySelector('.brand').hidden;if(scene.key===key)return scene;const was=g,F=tone('river',T.u),layer=f=>{const c=mk(W*U,H*U);g=c.getContext('2d');g.setTransform(U,0,0,U,0,0);f();return c};
   const row=(y,step,f,cols,seed,x0=0,x1=W)=>{for(let i=0,x=x0;x<x1+step;i++,x+=step*(.75+hash(i+seed)*.5)){const k=hash(i*3+seed);const p=PLANTS[k<.45?0:k<.8?1:2],m=f*(.85+hash(i*5+seed)*.35);g.save();g.translate(x,y+1);g.scale(m*(i%2?1:-1),m);if(p.trunk){g.fillStyle=cols[3]||cols[0];g.fill(p.trunk)}p.part.forEach((c,j)=>{g.fillStyle=cols[j];g.fill(c)});g.restore()}};
   const low_=(y,cols,seed,f=1)=>{for(let i=0,x=-4;x<W+8;i++,x+=9*f*(.7+hash(i+seed)*.7)){const p=PLANTS[hash(i*7+seed)<.5?2:3],m=f*(.7+hash(i+seed*3)*.5);g.save();g.translate(x,y+1);g.scale(m,m);p.part.forEach((c,j)=>{g.fillStyle=cols[j];g.fill(c)});g.restore()}};
-  const back=layer(()=>{box(T.sky,0,0,W,H);L.tall?heavens(T,W,ridge,0,7,[W*.8,W*.88,13]):heavens(T,W,ridge,0,L.low?9:13,[W*(L.low?.5:.54),W*(L.low?.56:.62),!$('menu').querySelector('.brand').hidden&&(L.low||$('menu').classList.contains('beside'))?30:L.low?13:17]);zig(T.far,ridge-10,16,58,20,H);row(ridge-4,17,L.low?.95:1.35,[T.tree,T.tree,T.tree],11);low_(ridge-3,[T.leaf2,T.leaf2,T.leaf2],23,1.3);box(T.leaf2,0,ridge-3,W,H)});
+  const back=layer(()=>{box(T.sky,0,0,W,H);const logo=!$('menu').querySelector('.brand').hidden;L.tall?heavens(T,W,ridge,0,8,[W*.78,W*.88,12]):heavens(T,W,ridge,0,L.low?10:16,[W*(L.low?.48:.5),W*(L.low?.56:.6),logo&&L.low?32:L.low?15:20]);
+    const was=lite;lite=0;jungle(T,W*.3+31,0,ridge);lite=was;
+    if(T.night<.9){g.globalAlpha=.055*(1-T.night);for(const [x,w,q] of[[.18,9,30],[.42,14,38],[.63,7,34],[.8,12,40]])fill('#FFF6D2',[[W*x+q*.6,0],[W*x+q*.6+w*.5,0],[W*x-q*.3+w*1.5,ridge],[W*x-q*.3-w*.5,ridge]]);g.globalAlpha=1}
+    low_(ridge-1,[T.leaf2,T.leaf2,T.leaf2],23,1.1)});
   const front=layer(()=>{low_(ridge,F.green,41,L.tall?.6:.72);if(ridge<floor-1){box(F.green[0],0,ridge,W,floor-ridge)}
     ground(T,40,floor,false)});
   g=was;scene={key,back,front};return scene}
 function drawMenu(t){
   bird??=hornbill();name1??=lettering('JUNGLE','w');name2??=lettering('EXPLORER','w');const {tall,low,n}=L,bs=[...document.querySelectorAll('[data-r]')],top=bs[0].getBoundingClientRect().top,rh=parseFloat(getComputedStyle(bs[0]).gridTemplateRows)||168,floor=(top+rh)/n;
-  const T=tone('trail',opt.calm?.1:Math.floor((.12+t/60000)*120)/120),ridge=tall?floor-rh/n-2:floor,q=tall?W*.86/name2.w:Math.min(W*.46/name2.w,low?.95:1.75,(floor-rh/n-8)/27),x=tall?W/2:Math.max(low?26:40,low?0:innerWidth*.05)/n+L.sl+name2.w*q/2,y=(tall?6:low?4:8)+L.st;
+  const T=tone('trail',opt.calm?.1:Math.floor((.12+t/60000)*120)/120),logo=!$('menu').querySelector('.brand').hidden,ridge=tall?floor-rh/n-2:floor,q=tall?W*.86/name2.w:Math.min(W*.46/name2.w,low?.95:1.75,(floor-rh/n-8)/27,logo&&!low?Math.max(.8,(floor-(rh*1.04+102)/n-5-L.st)/24.5):9),x=tall?W/2:Math.max(low?26:40,low?0:innerWidth*.05)/n+L.sl+name2.w*q/2,y=(tall?6:low?4:logo?5:8)+L.st;
   const S_=menuScene(T,floor,ridge),blit=c=>{g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0);g.restore()};blit(S_.back);
   // the hornbill rises from behind the bushes, always whole inside the screen
-  const y0=tall?y+24*q+1:low?13:9,f=Math.min((ridge+2-y0)/96,tall?W*.72/106:Math.min(W*.45,W-3-bs[2].getBoundingClientRect().right/n)/107),bx=tall?W*.45:W-55*f-2-L.sr*.6,sway=opt.calm?0:Math.sin(t/1100)*.5;if(f>.28)put(bird,bx,ridge+3*f+1+sway,f);blit(S_.front);
+  const y0=tall?y+24*q+(logo?90/n:1):low?5:6,clear=tall?W*.74:W-1-Math.max(bs[2].getBoundingClientRect().right/n-(low?0:12),0),f=Math.min((ridge+7-y0)/108,clear/108),bx=W-54*f+.6,by=ridge+7*f+(opt.calm?0:Math.sin(t/1100)*.4);
+  if(f>.28){put(bird,bx,by,f);if(!opt.calm&&mod(t,4300)<130){const q=.72*f;oval(INK,bx+(EYE[0]-75)*q,by-(150-EYE[1])*q,6*q,5.6*q)}}blit(S_.front);
   if(T.night>.1&&!opt.calm)for(let i=0;i<14;i++){g.globalAlpha=T.night*(.4+.4*Math.sin(t/500+i*2));oval('#BFE8B0',mod(hash(i+3)*W+Math.sin(t/2600+i)*5,W),ridge-2-hash(i+9)*16+Math.sin(t/1700+i*3)*1.5,.5,.5)}g.globalAlpha=1;
   bs.forEach((b,i)=>{const c=b.getBoundingClientRect(),k=b.dataset.r,on=k===opt.who,R=RUN[k].spr.r,z=rh/n/26*(on?1.08:.86),X=(c.left+c.width/2)/n,beat=t/600,hop=on&&!opt.calm?Math.abs(Math.sin(beat*Math.PI))*2.2:0;
     oval('rgba(20,14,18,.4)',X,floor+1,8*z,1.7*z);put(R.a[on&&!opt.calm?mod(Math.floor(t/150),2):0],X,floor+.6-hop,z,{edge:on?BONE:INK})});
   put(name1,x-(name2.w-name1.w)*q/2,y+9*q,q,{edge:INK});put(name2,x,y+21.5*q,q,{edge:INK});
-  const tb=Math.round((y+24.5*q)*n+14);const room=Math.round(floor*n-rh*1.02-tb),side_=!tall&&!low&&room<86;if(scene.tb!==tb+'/'+room){scene.tb=tb+'/'+room;$('menu').classList.toggle('beside',side_);$('menu').style.setProperty('--lh',(side_?84:clamp(room,38,104))+'px');document.documentElement.style.setProperty('--tb',tb+'px');document.documentElement.style.setProperty('--tr',Math.round((x+name2.w*q/2)*n+16)+'px')}
+  const tb=Math.round((y+24.5*q)*n+14);const room=Math.round(floor*n-rh*1.02-tb),side_=!tall&&!low&&room<56;if(scene.tb!==tb+'/'+room){scene.tb=tb+'/'+room;$('menu').classList.toggle('beside',side_);$('menu').style.setProperty('--lh',(side_?84:clamp(room-10,38,112))+'px');document.documentElement.style.setProperty('--tb',tb+'px');document.documentElement.style.setProperty('--tr',Math.round((x+name2.w*q/2)*n+16)+'px')}
 }
 
 
