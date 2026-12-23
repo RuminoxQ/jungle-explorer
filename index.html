@@ -281,7 +281,7 @@ body:not(.touch) #d1,body:not(.touch) #d2{display:none}
 #rounds li{background:var(--deep);display:grid}#rounds li span{padding:8px 12px 9px;font-weight:700;font-size:18px;min-height:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rounds li span+span{border-top:2px solid var(--k)}#rounds li .won{background:var(--y);color:var(--k)}#rounds li .out{opacity:.5}#rounds li.next{outline:4px solid var(--w)}
 #attract{position:fixed;inset:0;pointer-events:none;display:grid;align-content:end;justify-items:center;padding:0 24px 5vh}
 #attract .call{background:var(--y);color:var(--k);font-weight:800;font-size:clamp(24px,4vw,48px);padding:12px 44px 16px;text-align:center;line-height:1.15}
-#attract .brand{position:absolute;top:calc(var(--bar) + 16px);left:24px;}
+#attract .brand{position:absolute;top:var(--st);height:calc(var(--bar) - var(--st));left:calc(20px + var(--sl));max-width:33vw}#attract .brand img{max-height:calc(var(--bar) - var(--st) - 14px);max-width:20vw}#attract .brand b{font-size:clamp(15px,1.7vw,22px);line-height:1.1}#attract .brand small{font-size:13px;line-height:1.15}.tall #attract .brand{height:74px;max-width:92vw}.tall #attract .brand img{max-height:54px;max-width:44vw}#attract.sc .brand{height:auto;max-width:92vw}#attract.sc .brand img{max-height:84px;max-width:42vw}#attract.sc .brand b{font-size:24px}
 #attract ol{list-style:none;margin:0 0 4vh;padding:0;display:grid;gap:8px;width:min(760px,92vw);font-size:clamp(20px,2.6vw,30px);font-weight:700}#attract.sc .brand{position:static;margin-bottom:14px}#attract.sc ol{margin-bottom:3vh}#attract li{display:flex;gap:18px;padding:9px 26px 11px}#attract li:first-child{font-weight:800;font-size:1.2em;color:var(--k)}#attract li:first-child::before{--wood:var(--y)}#attract li span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #clap{position:fixed;left:50%;top:calc(var(--bar) + 12px);transform:translateX(-50%);background:var(--k);font-weight:800;font-size:clamp(30px,5vw,60px);padding:4px 30px 10px;pointer-events:none}
 </style>
@@ -1250,9 +1250,10 @@ function runner(beat){
   if(!flip){if(G.hasDash){oval(BONE,x,floor+(S_?1:.4),9.6,2.9);oval(C[G.col],x,floor+(S_?1:.4),8.8,2.3)}oval('rgba(28,21,24,.35)',x,floor+(S_?1:.4),7-Math.min(3,p.h*.12),1.6)}   // the plate shows your scarf colour
   if(dash){g.globalAlpha=.8;for(let i=1;i<4;i++){if(S_)box(C[G.col],x-9-i*6,y-5-i*3.6,8-i*1.6,1.6);else box(C[G.col],x-6+i*3,floor+2+i,1.4,8-i*1.5)}g.globalAlpha=1}
   if(G.beat>0&&G.beat<G.inv&&!G.trans&&G.state!=='demo')g.globalAlpha=opt.calm?.7:.55+.45*Math.cos(beat*Math.PI*4);
+  const hang=flip?(q=>q+(Math.max(q,tall(sp.a[0]))-q)*(1-clamp(p.h/(L.ceil-20),0,1)))(20):0;                  // a tall runner must not dip into the ground as it turns over
   const turn=S_?(dash?.14:p.ground?.03:clamp(-p.v*.0035,-.16,.16))*(flip?-1:1):(p.lane-p.lx)*.22;
-  if(S_){if(sliding())sp.s?put(sp.s,x+2,y-(flip?20:0),1,{edge,flip}):put(sp.a[0],x,y-(flip?20:0),1,{edge,fy:.5,flip});
-    else put(sp.a[p.ground?fr:0],x,y-(flip?20:0),1,{edge,flip,turn})}
+  if(S_){if(sliding())sp.s?put(sp.s,x+2,y-hang,1,{edge,flip}):put(sp.a[0],x,y-hang,1,{edge,fy:.5,flip});
+    else put(sp.a[p.ground?fr:0],x,y-hang,1,{edge,flip,turn})}
   else put(sp.b[p.ground?fr:0],x,y,L.tall?1:1.1,{edge,fy:(L.tall?1:1.1)*(sliding()?.5:1),turn});
   g.globalAlpha=1;
 }
@@ -1655,7 +1656,7 @@ const GEST={jump:'<circle cx="24" cy="24" r="5" fill="currentColor"/><circle cx=
 function learnUi(){                                // the wooden sign: which key, what to do
   const q=school,done=q.i>=q.list.length,l=LESSONS[q.list[Math.min(q.i,q.list.length-1)]],w=done?[]:wanted(),t=dev==='touch';
   const name=k=>t?{jump:'Tap',slide:'Swipe down',dash:'Dash button',left:'Swipe left',right:'Swipe right'}[k]:dev==='pad'&&(k==='left'||k==='right')?'Stick '+k:first(k),way=w.map(name).join(' or ');
-  const prev=q.mood==='good'||q.mood==='bad',say=done?'That is every move.':G.trans?'New view coming up.':q.mood==='good'?(q.n?'Nice! Once more, at full speed.':'Nice! Here comes the next move.'):q.mood==='bad'?`Nearly. Try again: ${way}, as the arrow reaches you.`:q.mood==='now'?`${l.now} ${t?way+'.':'Press '+way+'.'}`:q.mood==='go'?'That is it!':q.mood==='own'?`Your turn. ${way}, just as the arrow reaches you.`:`${l.see} Wait for the arrow.`;
+  const prev=q.mood==='good'||q.mood==='bad',say=done?'Those are the main moves.':G.trans?'New view coming up.':q.mood==='good'?(q.n?'Nice! Once more, at full speed.':'Nice! Here comes the next move.'):q.mood==='bad'?`Nearly. Try again: ${way}, as the arrow reaches you.`:q.mood==='now'?`${l.now} ${t?way+'.':'Press '+way+'.'}`:q.mood==='go'?'That is it!':q.mood==='own'?`Your turn. ${way}, just as the arrow reaches you.`:`${l.see} Wait for the arrow.`;
   put_('lnTitle',done?'Well done!':G.trans?'Get ready':l.t);put_('lnSay',say);
   const big=done||G.trans?'✓':t&&GEST[w[0]]?w.map(k=>svg(GEST[k])).join(''):way,key=big+w;if(hudT.key!==key){hudT.key=key;$('lnKey').innerHTML='';if(big[0]==='<')$('lnKey').innerHTML=big;else $('lnKey').textContent=big}
   const c=q.hold?'now':done||q.mood==='good'||q.mood==='go'?'good':'';if($('learn').className!==c)$('learn').className=c}
@@ -2121,7 +2122,7 @@ function render(dt){
   particles(dt);g.setTransform(U,0,0,U,0,OY);if(G.mode==='crowd')crowdBeat();if(G.trans)transition(dt);if(DUEL)return duelBar();topBar();hud();
 }
 mute(!!store.get('mute',false));who(opt.who);menu();if(fbOn()){forget();fbStart()}
-if(location.hash.startsWith('#dev'))window.dev={get school(){return school},learn,playMode,wantLearn,get G(){return G},get DUEL(){return DUEL},rude,S,RUN,patch,BONE,ctl,hintText,padBrand,get hear(){return hear},tone,menuAt:t=>{g.setTransform(U,0,0,U,0,OY);drawMenu(t)},get lite(){return lite},set lite(v){lite=v;layout()},lengthOf,clock,spell,hornbill,beadSheet,get LOG(){return LOG},FB,results,forget,fbClean,parseConfig,get bk(){return bk},ev,press,pilot,use,startMode,startDuel,addLog,localBoard,newBracket,nextMatch,setWinner,champion,act,L:()=>L,newRun,roof,advance,opt,collide,over,A,render,LB,drawBoard,nextSnap};
+if(location.hash.startsWith('#dev'))window.dev={demoStart:startDemo,bodyBox:()=>{let b;const q=g.drawImage,o=[];g.drawImage=function(c,x,y,w,h){const m=g.getTransform();o.push([m.b*(x+w/2)+m.d*y+m.f,m.d*(y+h)+m.b*(x+w/2)+m.f].map(v=>v/U).sort((a,b)=>a-b));return q.apply(g,arguments)};g.setTransform(U,0,0,U,0,OY);runner(G.beat);delete g.drawImage;b=o.at(-1);const pad=3*.47;return[b[0]+pad,b[1]-pad]},get school(){return school},learn,playMode,wantLearn,get G(){return G},get DUEL(){return DUEL},rude,S,RUN,patch,BONE,ctl,hintText,padBrand,get hear(){return hear},tone,menuAt:t=>{g.setTransform(U,0,0,U,0,OY);drawMenu(t)},get lite(){return lite},set lite(v){lite=v;layout()},lengthOf,clock,spell,hornbill,beadSheet,get LOG(){return LOG},FB,results,forget,fbClean,parseConfig,get bk(){return bk},ev,press,pilot,use,startMode,startDuel,addLog,localBoard,newBracket,nextMatch,setWinner,champion,act,L:()=>L,newRun,roof,advance,opt,collide,over,A,render,LB,drawBoard,nextSnap};
 requestAnimationFrame(frame);
 }
 </script>
