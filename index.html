@@ -87,7 +87,7 @@ input:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 <div id="menu" hidden>
   <div class="brand" data-brand hidden></div>
   <div id="runners" role="group" aria-label="Choose a runner"></div>
-  <div class="row"><button class="go" id="bStart">Start run</button><button id="bModes">More games</button><button id="bBoard">Leaderboard</button><button id="bSet0">Settings</button><p id="tagline">Move on the beat to build the music.</p></div>
+  <div class="row"><button class="go" id="bStart">Start run</button><button id="bModes">More games</button><button id="bBoard">Leaderboard</button><button id="bSet0">Settings</button><button id="bLearn">How to play</button><p id="tagline">Move on the beat to build the music.</p></div>
 </div>
 <style>
 #bFull{position:fixed;right:calc(18px + var(--sr));top:calc(18px + var(--st));clip-path:none;background:var(--deep);display:flex;align-items:center;gap:10px;padding:8px 16px}#bFull svg{width:22px;height:22px}
@@ -196,6 +196,7 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
     <form id="eForm" class="fields" autocomplete="off">
       <div class="set"><label for="eOn">Event screen</label><input type="checkbox" id="eOn"><small>Shows only the main game on the start page and keeps a separate leaderboard for this event.</small></div>
       <div class="set"><label for="eDemo">Play a demo when nobody is playing</label><input type="checkbox" id="eDemo"><small>When the start page is left alone, the game plays itself and shows the top scores. Off: the start page stays as it is.</small></div>
+      <div class="set"><label for="eLearn">Show the tutorial before each game</label><input type="checkbox" id="eLearn"><small>A practice of about 40 seconds for every new player. They can skip it. Duels and brackets start without it.</small></div>
       <div class="two">
         <label>Event name<input id="eName" maxlength="40"></label>
         <label>Prize or message<input id="ePrize" maxlength="70"></label>
@@ -291,6 +292,26 @@ body:not(.touch) #d1,body:not(.touch) #d2{display:none}
   <h2 id="bkTitle">Knockout</h2><div id="rounds"></div><p id="bkNote" role="status"></p>
   <div class="row"><button class="go" id="bNext"></button><button id="bGiveA"></button><button id="bGiveB"></button><button id="bBkX">Back</button><button id="bBkNew">New bracket</button></div>
 </div></div>
+
+<style>
+#learn{position:fixed;left:50%;top:calc(var(--bar) + 14px);transform:translateX(-50%);width:min(620px,calc(100vw - 24px));display:grid;gap:8px;justify-items:center;pointer-events:none}
+#lnBoard{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:center;padding:16px 28px 18px}
+#lnKey{grid-row:1/3;display:grid;place-items:center;min-width:92px;min-height:72px;padding:6px 16px 12px;background:var(--w);color:var(--k);font-weight:800;font-size:24px;line-height:1.05;text-align:center;border-radius:10px;box-shadow:inset 0 -8px 0 #CDBFA6,0 0 0 4px var(--k)}
+#lnKey svg{width:46px;height:46px;display:block}#lnTitle{font-size:27px;font-weight:800;line-height:1.1}#lnSay{font-size:19px;font-weight:700;line-height:1.28;min-height:2.56em}
+#learn.now #lnKey{background:var(--y);box-shadow:inset 0 -8px 0 #C98F08,0 0 0 4px var(--k);animation:lnp .62s ease-in-out infinite alternate}#learn.now .plank::before{--wood:#8E6040}#learn.good #lnKey{background:#8CCB5E;box-shadow:inset 0 -8px 0 #4F8F35,0 0 0 4px var(--k)}
+@keyframes lnp{to{transform:translateY(5px) scale(1.07)}}@media(prefers-reduced-motion:reduce){#learn.now #lnKey{animation:none}}
+#lnFoot{width:100%;display:flex;justify-content:flex-end;padding:0 6px}#bSkip{pointer-events:auto;background:var(--k);min-height:42px;font-size:16px;padding:6px 20px}
+.learning #toast,.learning #hint,.learning #groove,.learning #gLogo{display:none!important}.low #bSkip{min-height:34px;font-size:14px;padding:3px 16px}
+.tall #lnBoard{padding:13px 18px 15px;gap:3px 14px}.tall #lnKey{min-width:76px;min-height:64px;font-size:19px;padding-inline:10px}.tall #lnTitle{font-size:22px}.tall #lnSay{font-size:17px}
+.low #learn{top:calc(var(--bar) + 6px);gap:5px;width:min(540px,calc(100vw - 24px))}.low #lnBoard{padding:7px 20px 9px;gap:0 14px}.low #lnKey{min-height:48px;min-width:70px;font-size:18px;padding:3px 10px 8px}.low #lnKey svg{width:32px;height:32px}.low #lnTitle{font-size:19px}.low #lnSay{font-size:15px}
+#ready{background:#296663 center bottom/cover}#ready>div{max-width:680px;position:relative;gap:9px}#ready>div>*{position:relative}#ready .vine{position:absolute;top:-100vh;bottom:90px;width:30px;background:var(--vine) 0 100%/30px auto repeat-y}#ready .vine:nth-child(1){left:9%}#ready .vine:nth-child(2){right:9%}
+#ready h2{text-align:center;padding:16px 24px 19px;font-size:clamp(26px,5vw,38px)}#ready .rule{display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;align-items:center;padding:9px 26px 11px 18px;font-size:20px;font-weight:700;line-height:1.25;min-height:76px}
+#ready .rule span{display:flex;justify-content:center;align-items:center;gap:8px}#ready .rule img{height:52px;max-width:62px;object-fit:contain}#ready .rule i{width:24px;height:24px;background:var(--y);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#ready .row{justify-content:center;margin-top:10px}.tall #ready .rule{grid-template-columns:104px minmax(0,1fr);gap:12px;font-size:17px;padding-inline:12px 16px}.tall #ready .rule img{height:44px;max-width:48px}
+.low #ready h2{padding:8px 20px 10px;font-size:24px}.low #ready .rule{min-height:0;padding-block:4px 6px;font-size:16px}.low #ready .rule img{height:36px}.low #ready>div{gap:6px}
+</style>
+<div id="learn" hidden><div id="lnBoard" class="plank"><div id="lnKey"></div><b id="lnTitle"></b><p id="lnSay" role="status"></p></div><div id="lnFoot"><button id="bSkip">Skip tutorial</button></div></div>
+<div id="ready" class="panel" hidden><div><i class="vine" aria-hidden="true"></i><i class="vine" aria-hidden="true"></i><h2 class="plank">You are ready!</h2><div id="rules" style="display:grid;gap:7px"></div><div class="row"><button class="go" id="bReady">Start run</button><button id="bRelearn">Practise again</button></div></div></div>
 
 <div id="count" hidden></div>
 
@@ -876,6 +897,7 @@ const hunted=()=>G.chase&&G.beat>=G.chase.b0;
 function unlock(f){G[f]=true;const b=$(f==='hasDash'?'bDash':'bFlip');b.classList.add('new');setTimeout(()=>b.classList.remove('new'),6000);placeDom()}
 // Views only change on a phrase end, so the drum fill, gong and falling beads land together.
 function course(){
+  if(G.mode==='learn')return lesson();
   if(G.mode==='survival')return survivalCourse();
   if(G.sw===null&&G.beat>=G.nextB-5.5){
     if(G.fixed?G.j>=G.fixed:G.score>=G.goal||G.idol){G.sw=G.nextB}else phrase();
@@ -906,7 +928,7 @@ function slip(){G.streak=0;if(G.layer>0){toast(G.mode==='crowd'&&G.layer===1?'Cl
 const side=()=>viewOf(G.k)==='trail';
 const roof=(b=G.beat)=>side()&&G.ents.find(e=>e.t==='abyss'&&b>=e.r0&&b<=e.r1);
 function act(kind,ms=0){                            // ms = how long ago the finger or key actually moved
-  if(G.state!=='play'&&G.state!=='demo'||G.beat<-.5&&kind!=='jump')return;const p=G.p,b=G.beat-ms/1000*G.bpm/60,who=G.who;
+  if(G.state!=='play'&&G.state!=='demo'||G.beat<-.5&&kind!=='jump')return;const p=G.p,b=G.beat-ms/1000*G.bpm/60,who=G.who;if(G.mode==='learn'&&!allowed(kind))return;
   if(kind==='jump'){
     if(!p.ground){p.buf=G.beat;return}
     p.v=p.grav*8*who.h/who.T/2;p.ground=false;p.slide=-9;p.glide=0;judge(b);puff();
@@ -955,7 +977,7 @@ function collide(){
     if((e.t==='cra'||e.t==='cry')&&dashing()){e.done=true;const n=e.t==='cry'?100:50;G.score+=n;G.smash++;sfx.smash();pop('+'+n);burst(L.px+6,feet()-6,e.t==='cry'?'Y':'n',16);kick(2);continue}
     if(G.beat<G.inv){continue}
     e.done=true;if(e.t==='gate')e.pass=true;
-    if(e.safe){slip();sfx.bad();G.inv=G.beat+.7;kick(1);burst(L.px+4,feet()-6,'w',8);if(e.t==='abyss'){p.v=60;p.ground=false;G.inv=G.beat+3.2}continue}
+    if(e.safe){e.hurt=true;slip();sfx.bad();G.inv=G.beat+.7;kick(1);burst(L.px+4,feet()-6,'w',8);if(e.t==='abyss'){p.v=60;p.ground=false;G.inv=G.beat+3.2}continue}
     if(G.shield){G.shield=false;slip();sfx.smash();G.inv=G.beat+(e.t==='abyss'?3.4:1.6);if(e.t==='abyss'){p.v=60;p.ground=false}kick(3);burst(L.px,feet()-10,'l',22);toast('Shield used');continue}
     if(survive(e))continue;
     G.by=e.t;die(WHY[e.t]);return;
@@ -1064,7 +1086,7 @@ function moveFor(row){                             // what this row of obstacles
   const n=[p-1,p+1].find(l=>l>=-1&&l<=1&&!at(l));return[n===undefined?'up':n<p?'left':'right'];
 }
 function cues(X){
-  if(!opt.beat)return;const rows=new Map();for(const e of near())rows.has(e.c)?rows.get(e.c).push(e):rows.set(e.c,[e]);
+  if(!opt.beat&&G.mode!=='learn')return;const rows=new Map();for(const e of near())rows.has(e.c)?rows.get(e.c).push(e):rows.set(e.c,[e]);
   for(const c of[...rows.keys()].sort((a,b)=>X?b-a:a-b)){const d=c-G.beat,m=moveFor(rows.get(c));if(!m)continue;
     if(X){g.globalAlpha=L.tall||!G.hasDash?1:clamp((W-(L.low?30:38)-X(c))/10,0,1);sign(X(c),L.gy+(L.low?9.4:12),m[0],d,m[1]);g.globalAlpha=1}                    // trail: signs run in to your feet
     else if(d<1.9){sign(L.cx+G.p.lx*L.lane,hunted()?Math.max(L.py-(L.low?30:34),L.top+9.5):L.py+(L.low?9:12),m[0],d,m[1],1-clamp(d/1.6,0,1));break}}   // lanes: under your feet, filling up
@@ -1232,7 +1254,7 @@ function transition(dt){
 // ---------------------------------------------------------------- HUD
 const fmt=n=>Math.floor(n).toLocaleString('en-US');
 function topBar(){                                 // progress is a string of 20 beads; the next one pulses on the beat
-  const {top,tall,n}=L;box(INK,0,0,W,top);const pct=G.time?clamp(1-timeLeft()/G.time,0,1):G.mode==='survival'?G.dodges%10/10:G.fixed?clamp((G.beat-G.segB)/(G.fixed*8+4),0,1):G.sw!==null||G.idol?1:clamp(1-(G.goal-G.score)/GOAL,0,1),N=20,done=pct*N,next=CLOTH[viewOf(G.k+1)].next;
+  const {top,tall,n}=L;box(INK,0,0,W,top);const pct=G.mode==='learn'?(school.i+school.n/2)/school.list.length:G.time?clamp(1-timeLeft()/G.time,0,1):G.mode==='survival'?G.dodges%10/10:G.fixed?clamp((G.beat-G.segB)/(G.fixed*8+4),0,1):G.sw!==null||G.idol?1:clamp(1-(G.goal-G.score)/GOAL,0,1),N=20,done=pct*N,next=CLOTH[viewOf(G.k+1)].next;
   const x0=tall?14/n:Math.max(W*.36,330/n+L.sl),x1=tall?W-14/n:Math.min(W*.68,W-300/n-L.sr),y=tall?top-14/n:(top+L.st)/2;if(x1-x0<14)return;const step_=(x1-x0)/(N-1),r=Math.min(step_*.4,10/n),beatUp=opt.beat?Math.max(0,1-mod(G.beat,1)*3):0;
   box('#5A484F',x0,y-.12,x1-x0,.24);
   for(let i=0;i<N;i++){const on=i<Math.floor(done),cur=i===Math.floor(done);g.fillStyle=on?next:cur?BONE:'#43343A';g.beginPath();g.arc(x0+i*step_,y,r*(cur?1+beatUp*.45:1),0,7);g.fill();if(on){g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.arc(x0+i*step_-r*.25,y-r*.3,r*.28,0,7);g.fill()}}
@@ -1240,8 +1262,9 @@ function topBar(){                                 // progress is a string of 20
 let hudT={};const put_=(id,t)=>{if(hudT[id]!==t){hudT[id]=t;$(id).textContent=t}};
 const LAYERS=['Drum','Gong','Sape'],dots=[...document.querySelectorAll('#groove i')];
 function hud(){
-  const left=G.goal-G.score;put_('score',fmt(G.score));put_('mode',NAME[viewOf(G.k)]);
-  put_('left',G.time?(G.mode==='relay'?relayName()+', ':G.mode==='survival'?G.dodges+' dodged, ':'')+clock(Math.min(G.time,timeLeft()))+' left':G.mode==='survival'?G.dodges+' dodged':G.mode==='relay'?`${relayName()}, turn ${Math.min(G.leg+1,G.legs)} of ${G.legs}`:G.sw!==null||left<=0||G.idol?'Changing soon':fmt(Math.ceil(left))+' '+THEM[viewOf(G.k+1)]);
+  const left=G.goal-G.score;put_('score',fmt(G.score));if(G.mode!=='learn')put_('mode',NAME[viewOf(G.k)]);
+  if(G.mode==='learn'){put_('mode','How to play');learnUi()}
+  put_('left',G.mode==='learn'?`Step ${Math.min(school.i+1,school.list.length)} of ${school.list.length}`:G.time?(G.mode==='relay'?relayName()+', ':G.mode==='survival'?G.dodges+' dodged, ':'')+clock(Math.min(G.time,timeLeft()))+' left':G.mode==='survival'?G.dodges+' dodged':G.mode==='relay'?`${relayName()}, turn ${Math.min(G.leg+1,G.legs)} of ${G.legs}`:G.sw!==null||left<=0||G.idol?'Changing soon':fmt(Math.ceil(left))+' '+THEM[viewOf(G.k+1)]);
   put_('streak',G.streak>1?'x'+G.streak:'');if(hudT.lay!==G.layer){hudT.lay=G.layer;dots.forEach((d,i)=>d.classList.toggle('on',i<G.layer));$('groove').setAttribute('aria-label','Music: '+(LAYERS.slice(0,G.layer).join(', ')||'pulse only'))}
   $('bDash').style.setProperty('--fill',Math.round(clamp((G.beat-G.p.dash)/1.5,0,1)*100)+'%');$('bFlip').classList.toggle('off',!roof());
   const h=G.k===0&&G.beat<-.4?'White edge: avoid. Yellow: collect.':G.hint&&G.beat>=(G.hint==='croc'?G.hintFrom:-9)&&G.beat<G.hintEnd&&!G.trans?hintText(G.hint):'';put_('hint',h);$('hint').hidden=!h||!!G.toast;
@@ -1427,7 +1450,7 @@ for(const k in TOKENS)S[k]=TOKENS[k]();S.vine=vineSprite();Object.assign(S,{cro:
    Entry: n name, s best score, r runner, d day of the last daily run, ds its score, dr its runner. */
 const LB={docs:new Map(),mine:store.get('pending',[]),db:null,uid:null,owner:false,state:window.claude?.use?'wait':'local',tab:'all',me:store.get('name','')};
 const cleanName=t=>String(t??'').normalize('NFC').replace(/[\p{C}]/gu,'').replace(/\s+/g,' ').trim().slice(0,14);
-const ev={on:false,demo:false,name:'',prize:'',logo:'',mode:'sprint',idle:25,...store.get('event',{})},saveEv=()=>store.set('event',ev),evOn=()=>ev.on;
+const ev={on:false,demo:false,learn:true,name:'',prize:'',logo:'',mode:'sprint',idle:25,...store.get('event',{})},saveEv=()=>store.set('event',ev),evOn=()=>ev.on;
 /* RUDE NAMES. English, Malay and the Chinese and Tamil insults common in Malaysia. The list is lightly scrambled so it is
    not sitting in the page as plain text. Clear words are caught anywhere in a name, even spaced out or with numbers for
    letters. Short ones only count as a whole word, so names such as Hassan, Rapeah and Babitha are fine. */
@@ -1496,7 +1519,7 @@ function dressBoard(){                             // the beaded title, the wood
       for(let q=0;q<3;q++)for(const [y,d,l] of[[12,1,11],[33,-1,10],[55,1,9.5],[76,-1,11]])leaf(P,X(y+q*86,0)+d*1.5,y+q*86,l,d>0?.5:Math.PI-.5,y%2?'f':'g','F')}),n=5,p=patch(S3,INK,n),v=mk(p.width,86*n);v.getContext('2d').drawImage(p,0,-(86+S3.pad)*n);
   const st=document.documentElement.style;st.setProperty('--grain',`url(${w.toDataURL()})`);st.setProperty('--vine',`url(${v.toDataURL()})`)}
 function woods(){                                  // the forest behind the leaderboard, at the hour the run ended
-  for(const e of[$('slotO'),$('board')]){const w=e.clientWidth,h=Math.min(e.clientHeight,innerHeight*1.3);if(!w||!h)continue;const T=tone('trail',e.id==='board'?(opt.calm?.1:(.12+performance.now()/60000)%1):hour()),key=[w,h,T.u].join();if(e.dataset.k===key)continue;e.dataset.k=key;
+  for(const e of[$('slotO'),$('board'),$('ready')]){const w=e.clientWidth,h=Math.min(e.clientHeight,innerHeight*1.3);if(!w||!h)continue;const T=tone('trail',e.id==='ready'?.1:e.id==='board'?(opt.calm?.1:(.12+performance.now()/60000)%1):hour()),key=[w,h,T.u].join();if(e.dataset.k===key)continue;e.dataset.k=key;
     const was=[g,W,H,U,lite],n=clamp(h/100,4,9),c=mk(w,h);g=c.getContext('2d');U=n;W=w/n;H=h/n;lite=0;g.setTransform(n,0,0,n,0,0);const gy=H-13;box(T.sky,0,0,W,H);jungle(T,37,0,gy);ground(T,37,gy);[g,W,H,U,lite]=was;e.style.backgroundImage=`url(${c.toDataURL('image/jpeg',.9)})`}}
 function drawBoard(){
   drawTabs();const loc=isLocal(),all=loc?localBoard():standing(),mineI=all.findIndex(q=>(q.mine||q.log)&&LB.me&&q.n.toLowerCase()===LB.me.toLowerCase()),rows=all.slice(0,LB.staff?200:10);if(mineI>=10)rows.push(all[mineI]);dressBoard();
@@ -1539,6 +1562,61 @@ let DUEL=null,lobbyFor='',relayTeam=null,duelNames=['Player 1','Player 2'],duelW
 function startMode(m){                             // open the names screen if the mode needs one, else go
   if(m==='bracket')return openBracket();if(m==='duel'||m==='relay')return openLobby(m);newRun(false,m);
 }
+/* THE TUTORIAL. A real run on the real course, one move at a time. The first obstacle of each lesson stops the world just as
+   the arrow reaches you and waits for the right move. The second comes at normal speed. Nothing can end the run. A miss
+   goes back to the slow version, and after two misses the lesson moves on. */
+const LESSONS={
+  jump:{t:'Jump',v:'trail',ask:'jump',see:'A log is coming. Yellow things are points.',now:'Now! Jump over it.',
+    make:c=>{add('log',c,'jump',{safe:true});arc(c)}},
+  slide:{t:'Slide',v:'trail',ask:'slide',see:'A thorn vine hangs low.',now:'Now! Slide under it.',
+    make:c=>{add('vine',c,'slide',{safe:true});loot('coi',c+.5,1)}},
+  dash:{t:'Dash',v:'trail',ask:'dash',see:'A crate blocks the way.',now:'Now! Dash to smash it.',make:c=>add('cra',c,'dash',{safe:true})},
+  gate:{t:'Gates',v:'trail',ask:'dash',see:'Your scarf must be the same colour as the gate.',now:'Wrong colour! Dash swaps red and blue.',
+    make:c=>add('gate',c,'gate',{col:G.col==='r'?'b':'r',safe:true})},
+  lane:{t:'Change lane',v:'river',ask:'lane',see:'On the river and the bridge there are three lanes.',now:'Now! Steer to the clear lane.',
+    make:c=>{const p=G.p.lane,to=p?0:school.n?-1:1;for(const l of[-1,0,1])if(l!==to)add(l?'tur':'bou',c,'lane',{ln:l,safe:true});for(const u of[.6,1])loot('ban',c+u,3,to)}},
+  croc:{t:'Crocodile',v:'river',ask:'lane',see:'A crocodile follows your boat.',now:'It is about to snap! Change lane.',
+    make:c=>{G.chase??={b0:c-3,b1:1e9,lx:0};G.ents.push({t:'snap',c,a:c+1,need:'lane',ln:G.p.lane,noLoot:true,safe:true})}}};
+let school={list:[],i:0,n:0,hold:false,miss:0},afterLearn=null;
+const wantLearn=m=>location.hash!=='#dev'&&m!=='duel'&&m!=='bracket'&&(evOn()?ev.learn:!store.get('learned',false));
+const playMode=m=>m!=='relay'&&wantLearn(m)?learn(m,()=>startMode(m)):startMode(m);
+function learn(m,go){                              // m: the game that follows, which decides the lessons
+  initAudio();dressBoard();afterLearn=go;school={m,list:m==='survival'?['lane','croc']:['jump','slide','dash','gate','lane'],i:0,n:0,hold:false,miss:0,row:null,slow:true,mood:'see'};
+  resetRun(G,{mode:'learn',seed:1,who:opt.who});G.bpm=92;G.hint='';G.beat=-2;G.lead=0;if(m==='survival')G.k=1;
+  hudT={};A.D=null;A.next=-8;last=0;show('hud');layout();hud()}
+function lesson(){                                 // called on every step of the world
+  const q=school,l=LESSONS[q.list[q.i]];if(!l)return;
+  if(q.row){const e=q.row[0];
+    if(q.slow&&!q.did&&G.beat>=e.c){q.hold=true;q.mood='now';return}
+    if(G.beat<e.a+.45)return;
+    const bad=q.row.some(o=>o.hurt);q.row=null;q.rest=G.beat+.8;
+    if(bad){q.miss++;q.mood='bad';q.slow=true;if(q.miss<3)return}else{q.mood='good';sfx.loot()}
+    if(q.n===0&&!bad){q.n=1;q.slow=false}else{q.i++;q.n=0;q.slow=true;q.miss=0;q.fresh=false;if(q.i>=q.list.length){q.end=G.beat+1.6;q.i=q.list.length}}
+    return}
+  if(G.beat<(q.rest??-1))return;
+  if(viewOf(G.k)!==l.v){if(!G.trans){G.sw=Math.ceil(G.beat);changeView();G.bpm=92}return}
+  if(G.trans)return;if((q.list[q.i]==='dash'||q.list[q.i]==='gate')&&!G.hasDash)unlock('hasDash');
+  const from=G.ents.length,c=Math.ceil(G.beat)+(q.n||q.miss?3:4);q.did=false;q.mood=q.miss?'bad':q.n?'own':'see';l.make(c);q.row=G.ents.slice(from).filter(e=>!e.loot)}
+function lessonEnd(){return G.mode==='learn'&&school.end&&G.beat>school.end}
+function wanted(){const q=school,k=LESSONS[q.list[q.i]]?.ask;if(k!=='lane'||!q.row)return[k==='lane'?'right':k];if(q.row[0].t==='snap')return G.p.lane>0?['left']:G.p.lane<0?['right']:['left','right'];const m=moveFor(q.row);return[m&&TURN_[m[0]]||'left']}
+const TURN_={left:'left',right:'right'};
+function allowed(kind){                            // in the slow version only the move being taught works, and only on time
+  const q=school;if(!q.row)return true;if(!q.slow||q.did)return true;if(!wanted().includes(kind)||G.beat<q.row[0].c-.22||kind==='jump'&&!G.p.ground)return false;
+  if(q.row[0].t==='snap')q.row[0].ln=G.p.lane;q.did=true;q.mood='go';if(q.hold){q.hold=false;last=0;A.D=null;A.next=Math.ceil(G.beat*4)}return true}
+const GEST={jump:'<circle cx="24" cy="24" r="5" fill="currentColor"/><circle cx="24" cy="24" r="16"/>',slide:'<path d="M24 6v32M12 27l12 12 12-12"/>',left:'<path d="M42 24H8M19 12L7 24l12 12"/>',right:'<path d="M6 24h34M29 12l12 12-12 12"/>'},svg=p=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="square">${p}</svg>`;
+function learnUi(){                                // the wooden sign: which key, what to do
+  const q=school,done=q.i>=q.list.length,l=LESSONS[q.list[Math.min(q.i,q.list.length-1)]],w=done?[]:wanted(),t=dev==='touch';
+  const name=k=>t?{jump:'Tap',slide:'Swipe down',dash:'Dash button',left:'Swipe left',right:'Swipe right'}[k]:dev==='pad'&&(k==='left'||k==='right')?'Stick '+k:first(k),way=w.map(name).join(' or ');
+  const prev=q.mood==='good'||q.mood==='bad',say=done?'That is every move.':G.trans?'New view coming up.':q.mood==='good'?(q.n?'Nice! Once more, at full speed.':'Nice! Here comes the next move.'):q.mood==='bad'?`Nearly. Try again: ${way}, as the arrow reaches you.`:q.mood==='now'?`${l.now} ${t?way+'.':'Press '+way+'.'}`:q.mood==='go'?'That is it!':q.mood==='own'?`Your turn. ${way}, just as the arrow reaches you.`:`${l.see} Wait for the arrow.`;
+  put_('lnTitle',done?'Well done!':G.trans?'Get ready':l.t);put_('lnSay',say);
+  const big=done||G.trans?'✓':t&&GEST[w[0]]?w.map(k=>svg(GEST[k])).join(''):way,key=big+w;if(hudT.key!==key){hudT.key=key;$('lnKey').innerHTML='';if(big[0]==='<')$('lnKey').innerHTML=big;else $('lnKey').textContent=big}
+  const c=q.hold?'now':done||q.mood==='good'||q.mood==='go'?'good':'';if($('learn').className!==c)$('learn').className=c}
+function learnt(){                                 // skipped or finished with: remember it and play
+  store.set('learned',true);school.hold=false;$('bQuit').textContent='End run';const go=afterLearn;afterLearn=null;G.state='menu';go?go():menu()}
+function readyScreen(){
+  store.set('learned',true);G.state='ready';G.lock=performance.now()+500;const pic=(k,edge)=>`<img alt="" src="${patch(S[k],edge,3).toDataURL()}">`,m=school.m,t=dev==='touch',rules=[[pic('ban',EDGE.loot)+pic('coi',EDGE.loot),'Yellow things are points. Collect them.'],[pic(m==='survival'?'cro':'log',BONE)+pic('bou',BONE),'Anything else with a white edge hurts. Keep away.']];
+  if(m!=='survival')rules.push([pic('gr',BONE)+pic('gb',BONE),'Match your scarf to the gate. Dash swaps red and blue.']);rules.push(['<i></i><i></i><i></i>','Move on the beat. The better your timing, the more music you hear.']);
+  $('rules').innerHTML=rules.map(([a,b])=>`<div class="rule plank"><span>${a}</span>${b}</div>`).join('');$('bReady').textContent=m==='free'?'Start run':'Play '+MODES[m].name;show('ready');if(dev==='pad')$('bReady').focus({preventScroll:true})}
 function again(){const m=G.mode;m==='relay'?newRun(false,'relay'):newRun(false,m)}
 function openLobby(m){
   lobbyFor=m;const f=$('lForm');$('lTitle').textContent=MODES[m].name;$('lHow').textContent=MODES[m].line;$('lNote').textContent='';
@@ -1553,7 +1631,7 @@ function lobbyGo(){
   const v=id=>cleanName($(id)?.value),bad=[...$('lForm').querySelectorAll('input')].find(i=>rude(cleanName(i.value)));if(bad){$('lNote').textContent=NICE;bad.focus();bad.select();return}
   if(lobbyFor==='duel'){duelNames=[v('n1')||'Player 1',v('n2')||'Player 2'];duelWho=[$('w1').value,$('w2').value];return startDuel()}
   const names=[1,2,3,4].map(i=>v('n'+i)).filter(Boolean);if(names.length<2){$('lNote').textContent='A relay needs at least two runners.';return}
-  relayTeam={name:v('n0')||names.join(' & ').slice(0,14),names};newRun(false,'relay');
+  relayTeam={name:v('n0')||names.join(' & ').slice(0,14),names};const go=()=>newRun(false,'relay');wantLearn('relay')?learn('relay',go):go();
 }
 
 // ---- what a crash does in this mode. Returns true if the run goes on.
@@ -1727,7 +1805,7 @@ function setLogo(file){                            // trim empty edges, shrink i
     saveEv();brand();note(store.get('event',{}).logo===ev.logo?'Logo added. It is on the start page and in the game now.':'The logo shows now, but this browser has no room to remember it. Clear old results and try again.')};
   i.onerror=()=>{URL.revokeObjectURL(u);note('That picture could not be opened. Use a PNG or JPG.')};i.src=u}
 function openEvent(){leaveDemo();G.state='menu';back='menu';show('settings');$('tEvent').hidden=false;tab('event')}
-function fillEvent(){$('eOn').checked=ev.on;$('eName').value=ev.name;$('ePrize').value=ev.prize;$('eIdle').value=ev.idle;$('eDemo').checked=ev.demo;$('eIdleBox').hidden=!ev.demo;$('eBlock').value=ev.block||'';$('eMode').value=ev.mode;drawLen();$('eNote').textContent='';LB.staff=false;brand()}
+function fillEvent(){$('eOn').checked=ev.on;$('eName').value=ev.name;$('ePrize').value=ev.prize;$('eIdle').value=ev.idle;$('eDemo').checked=ev.demo;$('eLearn').checked=ev.learn;$('eIdleBox').hidden=!ev.demo;$('eBlock').value=ev.block||'';$('eMode').value=ev.mode;drawLen();$('eNote').textContent='';LB.staff=false;brand()}
 
 // The booth looks after itself: a demo plays when nobody is there, then the scores, then the demo again.
 let idleAt=performance.now(),demo=null;const poke=()=>{idleAt=performance.now()};
@@ -1744,7 +1822,7 @@ function pilot(plan){                              // plays the signs, on the be
 function watch(){                                  // every frame while an event is on
   if(!evOn()||demo)return;const idle=(performance.now()-idleAt)/1000;
   if(G.state==='menu'&&!$('menu').hidden){if(ev.demo&&idle>ev.idle)startDemo()}
-  else if((G.state==='over'||G.state==='win'&&!match)&&idle>Math.max(30,ev.idle)||(G.state==='pause'||G.state==='hand'||G.state==='menu'&&(!$('lobby').hidden||!$('board').hidden&&!LB.staff))&&idle>90&&!match){LB.me='';menu();poke()}
+  else if((G.state==='over'||G.state==='win'&&!match)&&idle>Math.max(30,ev.idle)||(G.state==='ready'||G.state==='play'&&G.mode==='learn')&&idle>45||(G.state==='pause'||G.state==='hand'||G.state==='menu'&&(!$('lobby').hidden||!$('board').hidden&&!LB.staff))&&idle>90&&!match){LB.me='';menu();poke()}
 }
 function crowdBeat(){                              // big lozenges for the room to clap with
   const b=mod(G.beat,1),n=mod(Math.floor(G.beat),4),R=L.tall?9:L.low?10:15;$('clap').hidden=!(G.beat<0);
@@ -1825,7 +1903,7 @@ addEventListener('keydown',e=>{
   if(isKey('mute',e.code)&&!e.repeat)return mute(!A.muted);
   if((e.code==='Escape'||isKey('pause',e.code))&&!e.repeat){if(G.state==='play')return pause();if(!$('settings').hidden)return $('bBack').click();if(!$('pause').hidden)return resume();return}
   const q=G.state==='play'&&keyFor(e.code);if(q){e.preventDefault();if(kd[e.code])return;kd[e.code]=1;device('key');press(q[0],q[1]);return}
-  if((e.code==='Space'||e.code==='Enter')&&!/BUTTON|INPUT|SUMMARY|TEXTAREA/.test(e.target.tagName)&&!e.repeat){e.preventDefault();if(G.state==='menu'&&!$('menu').hidden&&performance.now()>(G.lock||0))$('bStart').click();else if(G.state==='over'&&performance.now()>G.lock)$('bAgain').click()}
+  if((e.code==='Space'||e.code==='Enter')&&!/BUTTON|INPUT|SUMMARY|TEXTAREA/.test(e.target.tagName)&&!e.repeat){e.preventDefault();if(G.state==='menu'&&!$('menu').hidden&&performance.now()>(G.lock||0))$('bStart').click();else if(G.state==='over'&&performance.now()>G.lock)$('bAgain').click();else if(G.state==='ready'&&performance.now()>G.lock)$('bReady').click();else if(G.state==='play'&&G.mode==='learn'&&e.code==='Enter')learnt()}
   if(/^Arrow/.test(e.code)&&e.target.type!=='range'&&G.state!=='play'){e.preventDefault();nav(e.code==='ArrowUp'||e.code==='ArrowLeft'?-1:1)}
 });
 addEventListener('keyup',e=>{kd[e.code]=0;const q=keyFor(e.code);if(q&&q[1]==='jump')release(q[0])});
@@ -1861,10 +1939,10 @@ function nav(d){const f=focusables(),i=f.indexOf(document.activeElement);f[mod(i
 
 // ---------------------------------------------------------------- screens
 function show(id){                                 // one screen at a time; the HUD stays under the pause screen
-  if(id==='hud'&&DUEL)id='duelHud';document.activeElement?.blur?.();for(const q of['hud','duelHud','menu','foot','pause','settings','over','board','count','modes','lobby','hand','win','bracket','attract','clap'])$(q).hidden=!(q===id||q==='foot'&&id==='menu'||q===(DUEL?'duelHud':'hud')&&id==='pause');const p=$(id);if(p.classList.contains('panel'))p.scrollTop=0;if(id==='over'||id==='board')woods()}
+  if(id==='hud'&&DUEL)id='duelHud';document.activeElement?.blur?.();for(const q of['hud','duelHud','menu','foot','pause','settings','over','board','count','modes','lobby','hand','win','bracket','attract','clap','ready'])$(q).hidden=!(q===id||q==='foot'&&id==='menu'||q===(DUEL?'duelHud':'hud')&&id==='pause');const p=$(id);if(p.classList.contains('panel'))p.scrollTop=0;if(id==='over'||id==='board'||id==='ready')woods();const ln=id==='hud'&&G.mode==='learn';$('learn').hidden=!ln;document.documentElement.classList.toggle('learning',ln)}
 function menu(){if(DUEL)endDuel();match=null;LB.staff=false;G.state='menu';brand();show('menu');layout();if(dev==='pad')$('bStart').focus({preventScroll:true})}
 function pause(){if(G.state!=='play'||G.dead)return;G.state='pause';G.held=false;show('pause');
-  $('keys').textContent=DUEL?`Top player. ${howTo('top')}. Bottom player. ${howTo('low')}.`:dev==='touch'?'Tap to jump, swipe down to slide, swipe sideways to change lane.':(dev==='pad'?howTo('pad')+'. The stick changes lane.':howTo('solo')+', sound: '+keyName(ctl.solo.mute[0])+'.');$('gateHelp').hidden=!G.hasDash;$('bResume').focus()}
+  $('keys').textContent=DUEL?`Top player. ${howTo('top')}. Bottom player. ${howTo('low')}.`:dev==='touch'?'Tap to jump, swipe down to slide, swipe sideways to change lane.':(dev==='pad'?howTo('pad')+'. The stick changes lane.':howTo('solo')+', sound: '+keyName(ctl.solo.mute[0])+'.');$('bQuit').textContent=G.mode==='learn'?'Skip tutorial':'End run';$('gateHelp').hidden=!G.hasDash;$('bResume').focus()}
 let cd;function resume(){if(G.state!=='pause')return;show('hud');$('count').hidden=false;let n=3;clearInterval(cd);$('count').textContent=n;G.state='count';initAudio();
   cd=setInterval(()=>{n--;if(n>0){$('count').textContent=n;return}clearInterval(cd);$('count').hidden=true;G.state='play';last=0;A.D=null;A.next=Math.ceil(G.beat*4)},450)}
 const flipSide=on=>{$('over').classList.toggle('board',on);$('bShow').setAttribute('aria-pressed',on);if(on)woods()};
@@ -1879,18 +1957,19 @@ function over(){
   show('over');$('over').scrollTop=0;drawPoster();if(dev==='pad')$('bAgain').focus({preventScroll:true})}
 let back='menu';
 const click=(id,f)=>$(id).addEventListener('click',f);
-click('bStart',()=>startMode(evOn()?ev.mode:'free'));click('bAgain',()=>{if(evOn()){LB.me='';if(['relay','duel','bracket'].includes(ev.mode))return startMode(ev.mode)}again()});click('bMenu',menu);click('bPause',pause);click('bResume',resume);click('bQuit',()=>{if(DUEL){const m=match;endDuel();if(m)return drawBracket();return menu()}G.why='Run ended';G.by='';over()});click('bMute',()=>{mute(!A.muted);$('bMute').blur()});
+click('bStart',()=>playMode(evOn()?ev.mode:'free'));click('bAgain',()=>{if(evOn()){LB.me='';return playMode(['relay','duel','bracket'].includes(ev.mode)?ev.mode:G.mode)}again()});click('bMenu',menu);click('bPause',pause);click('bResume',resume);click('bQuit',()=>{if(DUEL){const m=match;endDuel();if(m)return drawBracket();return menu()}if(G.mode==='learn')return learnt();G.why='Run ended';G.by='';over()});click('bMute',()=>{mute(!A.muted);$('bMute').blur()});
 for(const [b,f] of[['bSet0','menu'],['bSet1','pause']])click(b,()=>{back=f;show('settings');$('tEvent').hidden=f==='pause';tab(f==='pause'&&setTab==='event'?'game':setTab);$('setTabs').querySelector('[aria-pressed=true]').focus()});
 click('bBack',()=>{stopTest();hear=null;LB.staff=false;if(back==='menu'){menu();$(evOn()?'bStart':'bSet0').focus()}else{show(back);$('bSet1').focus()}});
 $('setTabs').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(b)tab(b.dataset.set)});
 const keyWho=k=>{who_=k;hear=null;document.querySelectorAll('[data-kw]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kw===k));$('keyNote').textContent='';drawMap(k)};keyWho('solo');$('keyWho').addEventListener('click',e=>{const b=e.target.closest('[data-kw]');if(b)keyWho(b.dataset.kw)});
+click('bSkip',learnt);click('bReady',learnt);click('bRelearn',()=>learn(school.m,afterLearn));click('bLearn',()=>{const m=evOn()&&!['duel','bracket'].includes(ev.mode)?ev.mode:'free';learn(m,()=>startMode(evOn()?ev.mode:m))});
 $('nameForm').addEventListener('submit',e=>{e.preventDefault();saveScore()});
 click('bShow',()=>flipSide(!$('over').classList.contains('board')));
 click('bBoard',()=>{if(evOn())LB.tab=Object.keys(TABS).find(k=>TABS[k][1]===ev.mode)||'sprint';$('slotB').append($('scores'));drawBoard();show('board')});click('bBoardX',()=>LB.staff?openEvent():menu());
 // ---- games and events
 const sure=(id,f)=>click(id,()=>{const b=$(id);if(b.dataset.sure){b.textContent=b.dataset.sure;delete b.dataset.sure;return f()}b.dataset.sure=b.textContent;b.textContent='Sure?';setTimeout(()=>{if(b.dataset.sure){b.textContent=b.dataset.sure;delete b.dataset.sure}},3000)});
 const drawModes=()=>$('modeCards').innerHTML=Object.entries(MODES).map(([k,m])=>{const t=lengthOf(k);return`<button data-m="${k}">${m.name}<small>${m.line}</small><em>${m.tag}${t?', '+(k==='bracket'?'each duel up to ':k==='duel'?'up to ':'')+spell(t):''}</em></button>`}).join('');
-$('modeCards').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)startMode(b.dataset.m)});
+$('modeCards').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)playMode(b.dataset.m)});
 $('eMode').innerHTML=Object.entries(MODES).map(([k,m])=>`<option value="${k}">${m.name}</option>`).join('');
 const showModes=()=>{G.state='menu';drawModes();show('modes');if(dev==='pad')$('modeCards').querySelector('button').focus()};
 click('bModes',showModes);click('bModesX',menu);
@@ -1900,6 +1979,7 @@ click('bWinNext',()=>{if(performance.now()<G.lock)return;if($('bWinNext').textCo
 click('bNext',()=>{match=nextMatch();openLobby('duel')});for(const [b,k] of[['bGiveA','a'],['bGiveB','b']])sure(b,()=>{const m=nextMatch();if(m)setWinner(m,m[k]);drawBracket()});
 click('bBkX',()=>evOn()?menu():showModes());sure('bBkNew',()=>{bk=null;saveBk();openBracket()});
 $('eForm').addEventListener('submit',e=>e.preventDefault());
+$('eLearn').addEventListener('change',e=>{ev.learn=e.target.checked;saveEv()});
 $('eDemo').addEventListener('change',e=>{ev.demo=e.target.checked;$('eIdleBox').hidden=!ev.demo;saveEv()});
 $('eOn').addEventListener('change',e=>{ev.on=e.target.checked;saveEv();brand()});
 $('eBlock').addEventListener('input',e=>{ev.block=e.target.value;saveEv()});
@@ -1939,7 +2019,7 @@ click('bTest',()=>{if(test)return stopTest();initAudio();$('bTest').textContent=
   test.id=setInterval(()=>{if(!A.ctx)return;const p=performance.now();d??=A.ctx.currentTime-p/1000;const next=t0+test.n*600;if(p>next-opt.lag-120){const t=next/1000+d-opt.lag/1000;if(t>A.ctx.currentTime)thump(t,900,700,.6,.05);test.n++}
     const ph=mod(p-t0,600);$('pulse').style.background=p>t0&&ph<110?'var(--y)':''},16)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('blur',()=>{for(const k in kd)kd[k]=0;release(0);if(DUEL)release(1)});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{layout();if(!$('over').hidden)drawPoster();if(!$('over').hidden||!$('board').hidden){drawBoard();woods()}},60)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{layout();if(!$('over').hidden)drawPoster();if(!$('ready').hidden)woods();if(!$('over').hidden||!$('board').hidden){drawBoard();woods()}},60)});
 
 // ---------------------------------------------------------------- main loop
 let last=0;
@@ -1958,7 +2038,7 @@ function frame(t){
   if(DUEL&&G.state==='play')return duelFrame(dt);if(DUEL&&(G.state==='pause'||G.state==='count'))return duelDraw(0);
   if(G.state==='menu'){if(!$('menu').hidden){g.setTransform(U,0,0,U,0,OY);drawMenu(t)}return}
   if(G.state==='play'){
-    if(G.dead){G.dead+=dt;if(G.dead>1)return over()}else{schedule();advance(dt);if(!G.dead){if(modeEnd()){sfx.power();return over()}if(G.hand)handover()}}
+    if(G.dead){G.dead+=dt;if(G.dead>1)return over()}else if(G.mode==='learn'&&school.hold){}else{schedule();advance(dt);if(!G.dead){if(lessonEnd()){sfx.power();return readyScreen()}if(modeEnd()){sfx.power();return over()}if(G.hand)handover()}}
   }else if(G.state!=='pause'&&G.state!=='count')return;
   render(G.state==='play'?dt:0);
 }
@@ -1969,7 +2049,7 @@ function render(dt){
   particles(dt);g.setTransform(U,0,0,U,0,OY);if(G.mode==='crowd')crowdBeat();if(G.trans)transition(dt);if(DUEL)return duelBar();topBar();hud();
 }
 mute(!!store.get('mute',false));who(opt.who);menu();if(fbOn()){forget();fbStart()}
-if(location.hash==='#dev')window.dev={get G(){return G},get DUEL(){return DUEL},rude,S,RUN,patch,BONE,ctl,hintText,padBrand,get hear(){return hear},tone,menuAt:t=>{g.setTransform(U,0,0,U,0,OY);drawMenu(t)},get lite(){return lite},set lite(v){lite=v;layout()},lengthOf,clock,spell,hornbill,beadSheet,get LOG(){return LOG},FB,results,forget,fbClean,parseConfig,get bk(){return bk},ev,press,pilot,use,startMode,startDuel,addLog,localBoard,newBracket,nextMatch,setWinner,champion,act,L:()=>L,newRun,roof,advance,opt,collide,over,A,render,LB,drawBoard,nextSnap};
+if(location.hash.startsWith('#dev'))window.dev={get school(){return school},learn,playMode,wantLearn,get G(){return G},get DUEL(){return DUEL},rude,S,RUN,patch,BONE,ctl,hintText,padBrand,get hear(){return hear},tone,menuAt:t=>{g.setTransform(U,0,0,U,0,OY);drawMenu(t)},get lite(){return lite},set lite(v){lite=v;layout()},lengthOf,clock,spell,hornbill,beadSheet,get LOG(){return LOG},FB,results,forget,fbClean,parseConfig,get bk(){return bk},ev,press,pilot,use,startMode,startDuel,addLog,localBoard,newBracket,nextMatch,setWinner,champion,act,L:()=>L,newRun,roof,advance,opt,collide,over,A,render,LB,drawBoard,nextSnap};
 requestAnimationFrame(frame);
 }
 </script>
