@@ -205,7 +205,7 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
     <div id="padList"></div><p id="padHelp">No controller found yet. Connect one by USB or Bluetooth, then press any button on it. Browsers only see a controller after its first press.</p>
     <div class="row"><button id="bSwap" hidden>Swap top and bottom</button></div>
     <div class="set"><label for="sStick">How far to push the stick: <output id="oStick"></output></label><input type="range" id="sStick" min="30" max="85" step="5"><small>Lower reacts sooner. Raise it if the runner changes lane by itself.</small></div>
-    <div class="set"><label for="sRum">Vibration</label><input type="checkbox" id="sRum"><small>On crashes, smashed crates and crocodile snaps, if the controller and browser allow it.</small></div>
+    <div class="set"><label for="sRum">Vibration</label><input type="checkbox" id="sRum"><small>On crashes, smashed crates, crocodile snaps and leopard pounces, if the controller and browser allow it.</small></div>
     <p>Choose a button to change it, or + to add another. The stick always changes lane, and down slides.</p><p id="padNote" role="status"></p>
     <div class="map" id="padMap"></div><div class="row"><button id="bPadReset">Reset all buttons</button></div>
   </section>
@@ -699,7 +699,7 @@ for(const r of Object.values(RUN)){r.spr={};for(const c of'rb'){const o={scarf:c
 // ---------------------------------------------------------------- fine beadwork
 /* FINE BEADWORK. These patches are drawn as shapes on a grid of half-size beads, then every bead takes the colour under
    its centre. k is the size of one bead in world units, so the obstacles keep the size the rules expect. */
-Object.assign(C,{j:'#6F757E',V:'#B58BDB',u:'#5E3789',f:'#8CCB5E',F:'#2C7A3F',B:'#1E45A8',q:'#C9A15A'});
+Object.assign(C,{j:'#6F757E',V:'#B58BDB',u:'#5E3789',f:'#8CCB5E',F:'#2C7A3F',B:'#1E45A8',q:'#C9A15A',z:'#9C7838'});
 const RGB=Object.entries(C).map(([k,h])=>[h,...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))]);
 let FINE=1;
 function fine(w,h,k,draw){
@@ -709,7 +709,7 @@ function fine(w,h,k,draw){
     shape(l,...a){g.fillStyle=C[l];g.beginPath();g.moveTo(...a[0]);for(const q of a.slice(1))q.length>4?g.bezierCurveTo(...q):q.length>2?g.quadraticCurveTo(...q):g.lineTo(...q);g.closePath();g.fill()},rect(l,x,y,a,b){g.fillStyle=C[l];g.fillRect(x,y,a,b)},dot(l,...a){for(const [x,y] of a){g.fillStyle=C[l];g.fillRect(x,y,1,1)}},
     clip(f,d){g.save();g.beginPath();f(g);g.clip();d();g.restore()}};
   draw(P);const d=g.getImageData(0,0,w*z,h*z).data,b=new Array(w*h).fill('');
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y*z+2)*w*z+x*z+2)*4;if(d[i+3]>127)b[y*w+x]=RGB.reduce((a,p)=>{const e=(p[1]-d[i])**2+(p[2]-d[i+1])**2+(p[3]-d[i+2])**2;return e<a[0]?[e,p[0]]:a},[1e9,''])[1]}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y*z+2)*w*z+x*z+2)*4;if(d[i+3]>127)b[y*w+x]=(fine.pal||RGB).reduce((a,p)=>{const e=(p[1]-d[i])**2+(p[2]-d[i+1])**2+(p[3]-d[i+2])**2;return e<a[0]?[e,p[0]]:a},[1e9,''])[1]}
   return{w,h,b,im:new Map(),k,pad:3,er:2.2};
 }
 const tall=s=>s.h*(s.k||1);                          // height in world units
@@ -831,7 +831,9 @@ function step(n,t){
   else if(lay>=1&&G.mode!=='crowd'&&(!half||s%2===0)){const q=DRUM[mod(bar,2)][s];if(q==='L')thump(t,165,88,.5,.18);if(q==='h'){thump(t,330,220,.24,.08);buf(A.noise,t,1.2,.12,.05,2400)}}
   const ch=G.chase&&n/4>=G.chase.b0&&n/4<G.chase.b1-.5;
   if(ch){if(s%2===0)thump(t,s%4?74:92,46,s%4?.3:.55,.16);if(s===0||s===8)buf(A.gong,t,.5,.4,1.4);
-    if(s%4===0&&G.ents.some(e=>e.t==='snap'&&e.a===n/4)){buf(A.noise,t,1.7,.9,.07,2100);buf(A.noise,t+.035,1.2,.6,.09,900);thump(t,240,70,.6,.14)}}
+    if(G.chase.cat){if(G.ents.some(e=>e.cat&&Math.round(e.c*4)-4===n)){thump(t,96,52,.5,.34);buf(A.noise,t,.35,.5,.3,420)}                  // a growl to warn you, a swish when it strikes
+      if(G.ents.some(e=>e.cat&&Math.round(e.a*4)===n)){buf(A.noise,t,1.2,.9,.14,1500);thump(t,170,58,.6,.18)}}
+    else if(s%4===0&&G.ents.some(e=>e.t==='snap'&&e.a===n/4)){buf(A.noise,t,1.7,.9,.07,2100);buf(A.noise,t+.035,1.2,.6,.09,900);thump(t,240,70,.6,.14)}}
   if(lay>=2&&!ch&&s%2===0){const q=GONG[mod(n>>1,16)];if(q!==_)buf(A.gong,t,semi(deg(q)+G.key),q?.22:.42,1.6)}
   if(lay>=3&&s%2===0){const m=MEL[G.k%3][mod((n-G.segB*4)>>1,32)];if(m!==_&&!(half&&e%2))pluck(deg(m)+G.key,t,.5,1.1)}
 }
@@ -886,11 +888,12 @@ function phrase(){
   if(tut&&k===2&&j===0)unlock('hasDash');if(tut&&k===4&&j===0&&!G.noFlip)unlock('hasFlip');
   G.hints??=[];const hint=(h,n=8)=>{G.hint=h;G.hintEnd=B+n};
   const one=Math.min(.1*lvl,.5);let c=B+(G.chase?2:j?0:1);       // two clear beats after an escape
+  const cj=tut&&k===0?3:2;if(v!=='river'&&!G.chased&&j===cj)return leopard(B,r,v==='trail');         // the phrase that belongs to the leopard
   if(v==='trail'){
     if(tut&&k===0&&j<3){const sl=j===2;if(j!==1)hint(sl?'slide':'jump');for(const n of[1,3,5]){sl?(add('vine',B+n,'slide',{safe:true}),loot('coi',B+n+.5,1)):(add('log',B+n,'jump',{safe:j===0}),arc(B+n))}return}
     if(tut&&k===2&&j===0){hint('dash');for(const n of[1,3,5]){add('cra',B+n,'dash',{safe:true})}return}
     if(tut&&k===2&&j===1){hint('gate');let q=G.col==='r'?'b':'r';for(const n of[2,5]){add('gate',B+n,'gate',{col:q,safe:true});q=q==='r'?'b':'r'}return}
-    if((tut&&k===4&&j===0&&!G.noFlip)||(G.hasFlip&&r()<.24&&j>0)){                      // canopy roof over a thorn pit
+    if((tut&&k===4&&j===0&&!G.noFlip)||(G.hasFlip&&!G.chase&&j>0&&r()<(j+1===cj?.5:.24))){                      // canopy roof over a thorn pit
       const safe=tut&&k===4&&j===0,cu=B+1;if(safe)hint('flip');G.ents.push({t:'abyss',c:cu,a:cu+2.3,a0:cu+.8,a1:cu+3.8,r0:cu-3,r1:cu+5,need:'flip',safe});
       for(let i=0;i<6;i++)loot('coi',cu+1+i*.5,L.ceil-14);return}
     let last='',lastDash=-9;
@@ -923,13 +926,22 @@ function phrase(){
   const q=r();if(j>0&&k>0){if(q<.13)loot('shi',B+7.5,5,G.path);else if(q<.25)loot('hal',B+7.5,5,G.path)}
   if(j>1&&q>.9&&!G.fixed)loot('ido',B+7.5,5,G.path);
 }
-/* THE CHASE. Once per run, on the river, one phrase belongs to the crocodile. Each snap has a cue beat c and
+/* THE CHASE. Once in every river view, one phrase belongs to the crocodile. Each snap has a cue beat c and
    shuts on the next beat, a = c + 1. It follows your lane until just before the cue, then commits, so leaving
    on the cue always works and standing still never does. Snaps are two beats apart: any closer, and the only free
    lane could be the one it is biting. */
 function chase(B,r){
   G.chased=true;G.path=0;G.chase={b0:B-2,b1:B+9,lx:0};G.hint='croc';G.hintFrom=B-2;G.hintEnd=B+3;
   for(const n of[1,3,5,7]){G.ents.push({t:'snap',c:B+n,a:B+n+1,need:'lane',ln:0,noLoot:true,last:n===7});loot('coi',B+n+.5,3,((r()*3)|0)-1)}
+}
+/* On the trail and the bridge it is a clouded leopard, for the same eight beats. On the bridge it works like the crocodile.
+   The trail has no lanes, so there it has two attacks: a low swipe to jump and a high leap to slide under. It always
+   shows which one is coming a beat before the cue. Nothing else stands in the way, after a thorn pit it waits until the roof is behind you, and a dash does not help, or one button would beat every attack. */
+function leopard(B,r,trail){
+  G.chased=true;G.path=0;const b0=G.ents.some(e=>e.t==='abyss'&&e.r1>B-2.5)?B-1.3:B-2;G.chase={b0,b1:B+9,lx:0,cat:true,out:B+8.1};G.hint=trail?'cat':'catlane';G.hintFrom=b0;G.hintEnd=B+3;const first=r()<.5;
+  [1,3,5,7].forEach((n,i)=>{const low=i===0?first:i===1?!first:r()<.5,c=B+n,last=n===7;
+    if(trail){G.ents.push(low?{t:'swipe',c,a:c+LAND.jump,need:'jump',cat:true,ln:0,last}:{t:'leap',c,a:c+LAND.slide,need:'slide',cat:true,ln:0,last});if(!last)loot('coi',c+1.4,5)}
+    else{G.ents.push({t:'snap',c,a:c+1,need:'lane',ln:0,noLoot:true,cat:true,last});loot('coi',c+.5,3,((r()*3)|0)-1)}});
 }
 function hunt(dt){
   const h=G.chase;if(!h)return;if(G.beat>h.b1){G.chase=null;return}
@@ -950,8 +962,8 @@ function course(){
   if(G.sw!==null&&G.beat>=G.sw)changeView();
 }
 function changeView(){
-  if(G.chase){G.score+=100;pop('You got away! +100')}
-  snapshot();G.k++;G.segB=G.sw;G.nextB=G.sw+4;G.sw=null;G.j=0;G.idol=false;G.goal=G.score+GOAL;G.path=0;
+  if(G.chase&&G.ents.some(e=>(e.cat||e.t==='snap')&&!e.done)){G.score+=100;pop('You got away! +100')}
+  snapshot();G.k++;G.segB=G.sw;G.nextB=G.sw+4;G.sw=null;G.j=0;G.idol=false;G.goal=G.score+GOAL;G.path=0;G.chased=false;
   G.ents=[];G.parts=[];G.chase=null;G.bpm=Math.min(100+G.k*5,145);G.key=[0,5,0,-5][G.k%4];
   Object.assign(G.p,{h:0,v:0,grav:1,ground:true,lane:0,lx:0,slide:-9,buf:null});
   const v=viewOf(G.k);G.trans={t:0,label:{trail:'JUNGLE TRAIL!',river:'RIVER RUN!',bridge:'BRIDGE RUN!'}[v]};
@@ -1005,15 +1017,16 @@ const feet=()=>side()?L.gy-G.p.h-(G.p.grav<0?20:0):L.py-G.p.h;
    Three lanes: same lane, close enough in time, and not high (or low) enough to clear it. */
 const BOX={log:[4,0,6],pit:[4,0,9],tot:[3,0,9],vine:[3,11,99],bat:[3.5,12,21],cra:[5,0,8],cry:[5,0,7],gate:[2,0,99]};
 const TALL={bou:6,cro:6,tur:5,cra:8,hole:.5,snap:99};
-const WHY={log:'Tripped on a log',pit:'Bitten by a pitcher plant',tot:'Ran into a totem',vine:'Caught in the thorn vine',bat:'Hit by a bat',cra:'Ran into a crate',cry:'Ran into a crystal',gate:'Wrong colour at the gate',bou:'Hit a boulder',cro:'Snapped by a crocodile',snap:'Caught by the crocodile',tur:'Nipped by a turtle',hole:'Fell through the planks',branch:'Hit a low branch',abyss:'Fell into the thorns'};
+const WHY={log:'Tripped on a log',pit:'Bitten by a pitcher plant',tot:'Ran into a totem',vine:'Caught in the thorn vine',bat:'Hit by a bat',cra:'Ran into a crate',cry:'Ran into a crystal',gate:'Wrong colour at the gate',bou:'Hit a boulder',cro:'Snapped by a crocodile',snap:'Caught by the crocodile',tur:'Nipped by a turtle',hole:'Fell through the planks',branch:'Hit a low branch',abyss:'Fell into the thorns',cat:'Caught by the clouded leopard'};
 function collide(){
   const p=G.p,S_=side(),bodyH=sliding()?8:18,lo=p.h,hi=p.h+bodyH;
   for(const e of G.ents){
     if(e.done)continue;const d=e.a-G.beat;if(d>3)continue;
     if(e.loot){const near=S_?Math.abs(d*L.bpb)<6:Math.abs(d)<.16&&Math.abs(e.ln-p.lx)<.55;if(near&&e.h+9>lo&&e.h<hi+2){e.done=true;take(e)}continue}
     let hit=false;
-    if(e.t==='snap'&&d<-.15){e.done=true;const n=e.last?100:20;G.score+=n;pop(e.last?'You got away! +100':'+20');if(e.last)sfx.power();dodged();continue}
+    if((e.t==='snap'||e.cat)&&d<(S_?-.2:-.15)){e.done=true;const n=e.last?100:20;G.score+=n;pop(e.last?'You got away! +100':'+20');if(e.last)sfx.power();dodged();continue}
     if(e.t==='abyss')hit=G.beat>e.a0+.08&&G.beat<e.a1-.08&&p.h<1&&p.grav>0;
+    else if(S_&&e.cat)hit=Math.abs(d)<.18&&(e.t==='swipe'?lo<6:hi>10);
     else if(S_){const [half,a,b]=BOX[e.t],x=d*L.bpb;hit=Math.abs(x)<half+2.5&&hi>a&&lo<b}
     else{const inLane=e.wide||Math.abs(e.ln-p.lx)<.55,near=Math.abs(d)<(e.t==='hole'?.24:.15);
       if(inLane&&near)hit=e.t==='gate'?true:e.t==='branch'?hi>10:lo<TALL[e.t]}
@@ -1025,7 +1038,7 @@ function collide(){
     if(e.safe){e.hurt=true;slip();sfx.bad();G.inv=G.beat+.7;kick(1);burst(L.px+4,feet()-6,'w',8);if(e.t==='abyss'){p.v=60;p.ground=false;G.inv=G.beat+3.2}continue}
     if(G.shield){G.shield=false;slip();sfx.smash();G.inv=G.beat+(e.t==='abyss'?3.4:1.6);if(e.t==='abyss'){p.v=60;p.ground=false}kick(3);burst(L.px,feet()-10,'l',22);toast('Shield used');continue}
     if(survive(e))continue;
-    G.by=e.t;die(WHY[e.t]);return;
+    G.by=e.cat?'cat':e.t;die(WHY[G.by]);return;
   }
 }
 function take(e){
@@ -1033,7 +1046,7 @@ function take(e){
   if(e.t==='ban'){G.score+=5;sfx.loot()}else if(e.t==='coi'){G.score+=15;sfx.loot()}
   else{sfx.power();if(e.t==='shi'){G.shield=true;toast('Shield: takes one hit')}if(e.t==='ido'){G.idol=true;toast('Idol: view changes next phrase')}
     if(e.t==='hal'){const a=Math.ceil(G.beat)+2;G.half=[a,a+16];toast('Half beat: every second beat only');
-      for(const q of G.ents)if(!q.loot&&!q.done&&q.t!=='abyss'&&q.t!=='snap'&&q.c>=a&&mod(Math.round(q.c),2)===1){if(q.noLoot){q.done=q.pass=true;q.gone=true}else{Object.assign(q,{t:'ban',loot:true,h:6,a:q.c+.5})}}}}
+      for(const q of G.ents)if(!q.loot&&!q.done&&q.t!=='abyss'&&q.t!=='snap'&&!q.cat&&q.c>=a&&mod(Math.round(q.c),2)===1){if(q.noLoot){q.done=q.pass=true;q.gone=true}else{Object.assign(q,{t:'ban',loot:true,h:6,a:q.c+.5})}}}}
 }
 function die(why){G.why=why;G.dead=.001;sfx.crash();kick(5);burst(L.px,feet()-10,G.col,40);burst(L.px,feet()-10,'w',20)}
 const kick=n=>{if(n>=2&&G.state!=='demo')rumble(n);if(!opt.calm)G.shake=Math.max(G.shake,n)};
@@ -1089,7 +1102,7 @@ function ground(T,sc,gy,deep=true){                 // cut earth: grass on top, 
   if(lite)return;g.fillStyle=pale;g.beginPath();each_(sc,5.3,4,(i,x)=>{const y=gy+.7+hash(i+457);g.moveTo(x,y);g.lineTo(x+.5,y-1.3);g.lineTo(x+1,y)});g.fill();
   each_(sc,31,6,(i,x)=>{const X_=x+hash(i+461)*20;if(hash(i+463)<.5){for(const a of[-.9,0,.9])oval(i%2?'#D9B7C4':'#CFE3EA',X_+a,gy-2.2-(a?0:.7),.55,.55);g.strokeStyle=dark;g.lineWidth=.3;g.beginPath();g.moveTo(X_,gy);g.lineTo(X_,gy-2);g.stroke()}})}
 function sceneTrail(beat){
-  const T=tone('trail',hour()),{top,gy,bpb}=L,sc=beat*bpb,X=b=>L.px+(b-beat)*bpb,roofY=gy-L.ceil,calm=opt.calm?0:1;
+  const T=tone('trail',hour()),{top,gy,bpb}=L,sc=beat*bpb-(L.px-(L.px0??L.px)),X=b=>L.px+(b-beat)*bpb,roofY=gy-L.ceil,calm=opt.calm?0:1;
   box(T.sky,0,0,W,H);
   heavens(T,W,gy,top,Math.min(20,W*.2));
   jungle(T,sc*calm,top,gy);
@@ -1098,16 +1111,34 @@ function sceneTrail(beat){
   zones(X,T);
   for(const e of G.ents)if(e.t==='abyss')thornPit(X,T,e);
   cues(X);
-  for(const e of G.ents){if(e.gone||e.t==='abyss'||e.done&&!e.pass)continue;const x=X(e.a);if(x<-20||x>W+20)continue;
+  for(const e of G.ents){if(e.gone||e.cat||e.t==='abyss'||e.done&&!e.pass)continue;const x=X(e.a);if(x<-20||x>W+20)continue;
     if(e.loot)put(S[e.t],x,gy-e.h-Math.abs(Math.sin(beat*Math.PI))*(e.h<8?1.6:0),1,{edge:EDGE.loot});
     else if(e.t==='vine')put(S.vine,x+Math.sin(beat*1.5)*.5*calm,gy-11);
     else if(e.t==='bat')put(S.bat,x,gy-11.5-Math.max(0,e.a-beat)*6,1,{fy:1-.16*Math.sin(beat*Math.PI*4)});
     else if(e.t==='gate')put(e.col==='r'?S.grT:S.gbT,x,gy,1,{fy:e.pass&&e.done?.15:1});
     else put(S[e.t],x,gy+.4)}
+  if(G.chase?.cat&&beat>G.chase.b0)trailCat(beat);
 }
+/* The leopard on the trail. near is how far behind you it runs. d is beats until its attack lands: it winds up from
+   1.6 beats out (crouched for a swipe, reared up for a leap), strikes at 0, then drops back. In the end it goes up a tree. */
+const ease=q=>{q=clamp(q,0,1);return q*q*(3-2*q)};
+function trailCat(beat){
+  const h=G.chase,near=L.tall?28:32,e=G.ents.find(e=>e.cat&&e.a>beat-.6);let x=L.px-near-(1-ease((beat-h.b0)/1.3))*34,y=0,k=mod(Math.floor(beat*2),2)?'run1':'run0',turn=0,air=0;const bob=opt.calm?0:Math.abs(Math.sin(beat*Math.PI*2));
+  if(e){const d=e.a-beat;
+    if(e.t==='swipe'){if(d<1.6&&d>-.2){k='low';x+=d>.3?-3*ease((1.6-d)/.6):-3+(near-15)*ease((.3-d)/.3)}else if(d<=-.2)x+=(near-18)*(1-ease((-.2-d)/.4))}
+    else{if(d<1.6&&d>.45){k='rear';x-=2*ease((1.6-d)/.5)}
+      else if(d<=.45&&d>-.1){const u=ease((.45-d)/.45);k='leap';x+=-2+(near-5)*u;y=13*Math.sin(u*Math.PI/2)}
+      else if(d<=-.1){const u=(-.1-d)/.5;k=u<.75?'leap':'run0';x+=(near-7)*(1-ease(u));y=13*(1-u)+30*u*(1-u);turn=-.35*Math.sin(u*Math.PI)}}
+    if(d<.06&&h.bit!==e){h.bit=e;kick(2);burst(0,L.gy-(e.t==='swipe'?3:16),'w',opt.calm?3:12,L.px-3)}
+  }else if(beat>h.out-.2){const u=(beat-h.out+.2)/.95;k='leap';x+=u*5;y=8*u+64*u*u;turn=-.7*ease(u*1.6)}
+  if(k==='run0'||k==='run1')y+=bob*1.4;if(L.gy-y<L.top-6)return;
+  oval('rgba(28,21,24,.32)',x,L.gy+1,Math.max(6,17-y*.3),1.7);put(S[k],x,L.gy+1-y,1,{turn})
+}
+// During a chase on the trail the camera makes room behind you, then settles back
+function lookBack(){L.px0??=L.px;const h=G.chase;if(!h?.cat){L.px=L.px0;return}const to=Math.max(L.px0,Math.min(W*(L.tall?.46:.4),52));L.px=L.px0+(to-L.px0)*ease((G.beat-h.b0+.4)/1.6)*(1-ease((G.beat-h.out+.1)/.95))}
 function zones(X,T){                               // the turf is worn away around whatever stands in your path
   const bare=blend(T.soil,'#8A5A38',.42),dark=blend(T.soil,INK,.35);
-  for(const e of G.ents){if(e.loot||e.done||e.t==='abyss'||e.t==='snap'||e.need==='slide')continue;const x=X(e.a);if(x<-20||x>W+20)continue;const w=(e.t==='gate'?6:BOX[e.t][0]+4.5)+1.5,sd=Math.round(e.c)*13,y=L.gy;
+  for(const e of G.ents){if(e.loot||e.done||e.t==='abyss'||e.t==='snap'||e.cat||e.need==='slide')continue;const x=X(e.a);if(x<-20||x>W+20)continue;const w=(e.t==='gate'?6:BOX[e.t][0]+4.5)+1.5,sd=Math.round(e.c)*13,y=L.gy;
     for(const [c,k,o] of[[bare,1,0],[dark,.74,.5]]){g.fillStyle=c;g.beginPath();g.moveTo(x-w*k,y-.3+o);for(let i=0;i<=10;i++){const u=i/10;g.lineTo(x-w*k+2*w*k*u,y-.4+o-.5*Math.sin(u*Math.PI)-(hash(sd+i)*.5)*(i%10?1:0))}for(let i=10;i>=0;i--){const u=i/10;g.lineTo(x-w*k+2*w*k*u,y+1+o+(1.5+hash(sd+i+31)*1.1)*Math.sin(u*Math.PI)*k)}g.fill()}
     for(let i=0;i<3;i++)oval(blend(T.soil,'#C9B79C',.4),x+(hash(sd+i+7)-.5)*2.2*w,y+1+hash(sd+i+17)*1.2,.55,.4)}
 }
@@ -1145,6 +1176,7 @@ function cues(X){
   if(!opt.beat&&G.mode!=='learn')return;const rows=new Map();for(const e of near())rows.has(e.c)?rows.get(e.c).push(e):rows.set(e.c,[e]);
   for(const c of[...rows.keys()].sort((a,b)=>X?b-a:a-b)){const d=c-G.beat,m=moveFor(rows.get(c));if(!m)continue;
     if(X){g.globalAlpha=L.tall||!G.hasDash?1:clamp((W-(L.low?30:38)-X(c))/10,0,1);sign(X(c),L.gy+(L.low?9.4:12),m[0],d,m[1]);g.globalAlpha=1}                    // trail: signs run in to your feet
+    else if(d<1.9&&hunted()&&L.low){const q=TURN[m[0]]/Math.PI*2,w=Math.abs(q)===1;sign(L.cx+G.p.lx*L.lane+(w?q*L.lane*.92:0),w?L.py-10:L.py+9,m[0],d,m[1],1-clamp(d/1.6,0,1));break}      // on a low screen the sign stands in the lane to take
     else if(d<1.9){sign(L.cx+G.p.lx*L.lane,hunted()?Math.max(L.py-(L.low?30:34),L.top+9.5):L.py+(L.low?9:12),m[0],d,m[1],1-clamp(d/1.6,0,1));break}}   // lanes: under your feet, filling up
 }
 
@@ -1219,11 +1251,12 @@ function sceneLanes(beat,kind){
   const live=G.ents.filter(e=>!e.gone&&!e.loot&&!e.done&&e.a-beat<4.2&&e.a-beat>-.3);
   for(const e of live){if(e.t==='gate'||e.t==='branch'||e.t==='snap')continue;const d=e.a-beat;
     if(river)pool(e.ln,d,T);else worn(e,d,T);if(e.t==='hole')snapped(e,d,T)}
-  const sn=hunted()&&nextSnap();if(sn&&!sn.done&&beat>sn.c-.8)pool(sn.ln,0,T,-1.1,.16);
+  const sn=hunted()&&nextSnap();if(G.chase?.cat){const q=G.chase.hole;if(q&&q.a-beat>-1.55)snapped(q,q.a-beat,T);if(sn&&!sn.done&&beat>sn.c-.8)catShade(sn.ln,sn.a-beat)}
+  else if(sn&&!sn.done&&beat>sn.c-.8)pool(sn.ln,0,T,-1.1,.16);
   const mine=e=>e.wide||Math.abs(e.ln-G.p.lx)<.6,es=G.ents.filter(e=>!e.gone&&e.t!=='snap'&&e.t!=='hole'&&(!e.done||e.pass)&&e.a-beat<4.2&&e.a-beat>(mine(e)?-.12:e.loot?-.3:-1.1)).sort((a,b)=>b.a-a.a);
   let drawn=false;const me=()=>{cues(null);runner(beat);drawn=true};
   for(const e of es){if(!drawn&&e.a<beat)me();lanesEnt(e,beat)}if(!drawn)me();
-  if(hunted())hunter(beat);
+  if(hunted())G.chase.cat?bridgeCat(beat):hunter(beat);
 }
 /* On the water the space to avoid is broken water: a bubbling collar of foam round a dark swirl. a..b is its reach in
    beats, so the crocodile's strike can use a long one. It is as big as the space that really hits you. */
@@ -1253,6 +1286,17 @@ function lanesEnt(e,beat){
   else if(e.t==='gate')put(e.col==='r'?S.gr:S.gb,x,y,f*(L.tall?1.05:1.35),{fy:f*(e.done?.15:1)});
   else{const bob=e.t==='cro'?1+.14*Math.cos(beat*Math.PI*2):1;put(S[e.t],x,y,f,{fy:f*bob})}
   g.globalAlpha=1;
+}
+// The leopard on the bridge: its shadow fills the lane it will land in, it crouches, then lands with both paws out.
+// Its last landing breaks the boards, and it goes down with them.
+function catShade(ln,d){const u=clamp((1.8-d)/1.5,0,1),P=(q,k)=>{const s=zs(-.5+Math.sin(q)*.72*k);return[xs(ln+Math.cos(q)*.46*k,s),ys(s)]},disc=k=>Array.from({length:26},(_,i)=>P(i/26*Math.PI*2,k));
+  g.globalAlpha=.85;g.strokeStyle=BONE;g.lineWidth=1;g.beginPath();disc(1).forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.stroke();g.globalAlpha=.34;fill(INK,disc(1));g.globalAlpha=.5;fill(INK,disc(.25+.7*u));g.globalAlpha=1}
+function bridgeCat(beat){
+  const e=nextSnap(),h=G.chase,f=L.tall?.94:L.low?.84:1.08,room=H-L.py,rest=Math.min(16,room*.72);let up=rest+.8*Math.sin(beat*Math.PI*2),k=mod(Math.floor(beat*2),2)?'cb1':'cb0';
+  up*=clamp((beat-h.b0)*1.5,0,1);if(!e)up*=clamp(h.hole?0:h.b1-beat,0,1);
+  if(e){const d=e.a-beat;if(d<.1){k='cb2';up=room+13-Math.max(0,-d)*(e.last?130:62)}else if(d<.5){k='cb2';up=rest-4+(room+17-rest)*ease((.5-d)/.4)}else if(d<1.4)up=rest-4*ease((1.4-d)/.4);
+    if(d<.1&&e!==h.bit){h.bit=e;kick(3);if(e.last)h.hole={c:e.c,ln:e.ln,a:e.a-.35};burst(0,L.py+4,e.last?'n':'w',opt.calm?3:e.last?30:16,xs(h.lx,1.12))}}
+  if(up>.5)put(S[k],xs(h.lx,1.12),H-up+tall(S[k])*f,f)
 }
 function hunter(beat){                             // a head low in the water, then jaws open and climbing, then the snap
   const e=nextSnap(),h=G.chase,f=L.tall?1.15:L.low?1.05:1.5,room=H-L.py;let up=7+Math.sin(beat*Math.PI),open=false;
@@ -1329,7 +1373,7 @@ function hud(){
   put_('left',G.mode==='learn'?`Step ${Math.min(school.i+1,school.list.length)} of ${school.list.length}`:G.time?(G.mode==='relay'?relayName()+', ':G.mode==='survival'?G.dodges+' dodged, ':'')+clock(Math.min(G.time,timeLeft()))+' left':G.mode==='survival'?G.dodges+' dodged':G.mode==='relay'?`${relayName()}, turn ${Math.min(G.leg+1,G.legs)} of ${G.legs}`:G.sw!==null||left<=0||G.idol?'Changing soon':fmt(Math.ceil(left))+' '+THEM[viewOf(G.k+1)]);
   put_('streak',G.streak>1?'x'+G.streak:'');if(hudT.lay!==G.layer){hudT.lay=G.layer;dots.forEach((d,i)=>d.classList.toggle('on',i<G.layer));$('groove').setAttribute('aria-label','Music: '+(LAYERS.slice(0,G.layer).join(', ')||'pulse only'))}
   $('bDash').style.setProperty('--fill',Math.round(clamp((G.beat-G.p.dash)/1.5,0,1)*100)+'%');$('bFlip').classList.toggle('off',!roof());
-  const h=G.k===0&&G.beat<-.4?'White edge: avoid. Yellow: collect.':G.hint&&G.beat>=(G.hint==='croc'?G.hintFrom:-9)&&G.beat<G.hintEnd&&!G.trans?hintText(G.hint):'';put_('hint',h);$('hint').hidden=!h||!!G.toast;
+  const h=G.k===0&&G.beat<-.4?'White edge: avoid. Yellow: collect.':G.hint&&G.beat>=(['croc','cat','catlane'].includes(G.hint)?G.hintFrom:-9)&&G.beat<G.hintEnd&&!G.trans?hintText(G.hint):'';put_('hint',h);$('hint').hidden=!h||!!G.toast;
   if(G.toast&&performance.now()>G.toast){G.toast=0;$('toast').hidden=true}
 }
 let dev=matchMedia('(pointer: coarse)').matches?'touch':'key';
@@ -1527,6 +1571,69 @@ const VINE=P=>{const X=(y,p,a)=>19+a*Math.sin(y*.145+p),path=(p,a,y0,y1)=>Array.
   P.line('e',2.6,[X(134,0,4.4),134],[19,143,24,143],[28,142.6,26,138.6]);P.poly('w',[17,136],[12.6,139],[17.4,140])},vineSprite=()=>fine(38,146,.49,VINE);
 for(const k in PEOPLE)for(const c of'rb'){const q=PEOPLE[k];RUN[k].spr[c]={a:[q.a(c,0),q.a(c,1)],b:[q.b(c,0),q.b(c,1)],s:q.s?q.s(c):null,o:[0,1,2,3,4].map(f=>rower(k,c,f))}}
 // Swap in the finely beaded obstacles and pickups (they need bigCroc and hash, defined above)
+/* THE CLOUDED LEOPARD. Drawn from the side for the trail, from behind for the bridge and face to face for the end screen.
+   It has its own palette: a golden coat with a lit back and a shaded belly side, cream underneath, and the cloud marks it is
+   named after: big uneven patches, darker inside, with a black rim that is thick at the back and almost open at the front. */
+const {CAT,catBack,catFace,catFine}=(()=>{
+const CATPAL={1:'#EBB45C',2:'#C4823A',3:'#A9682C',4:'#F8D38A',5:'#FFD84A',6:'#E98A8A',7:'#8E5527',8:'#E9D6B4',k:C.k,w:C.w,m:C.m};Object.assign(C,CATPAL);
+const catFine=(w,h,k,d)=>{fine.pal=Object.entries(CATPAL).map(([l,c])=>[c,...[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))]);const s=fine(w,h,k,d);fine.pal=null;return s};
+const curve=pts=>g=>{g.moveTo(...pts[0]);for(const q of pts.slice(1))g.quadraticCurveTo(...q);g.closePath()};
+const blob=(P,l,x,y,a,b,t,n)=>{const N=8,p=Array.from({length:N},(_,i)=>{const q=i/N*6.283,m=.72+hash(n*17+i*5)*.52,u=Math.cos(q)*a*m,v=Math.sin(q)*b*m;return[x+u*Math.cos(t)-v*Math.sin(t),y+u*Math.sin(t)+v*Math.cos(t)]}),mid=(u,v)=>[(u[0]+v[0])/2,(u[1]+v[1])/2];P.shape(l,mid(p[N-1],p[0]),...p.map((q,i)=>[...q,...mid(q,p[(i+1)%N])]))};
+const cloud=(P,x,y,a,b,t,n,dx=.2,dy=-.14)=>{blob(P,'k',x,y,a,b,t,n);blob(P,'3',x+a*dx,y+b*dy,a*.76,b*.74,t,n);blob(P,'2',x+a*dx*1.6,y+b*dy*1.8,a*.42,b*.4,t,n+1);if(a>5)P.el('k',x+a*(hash(n+4)-.4)*.7,y+b*(hash(n+9)-.6)*.7,1.15,.95)};
+const limb=(P,l,...pts)=>{for(let i=1;i<pts.length;i++){const [a,b,r]=pts[i-1],[c,d,s]=pts[i];for(let u=0;u<=1;u+=.04)P.el(l,a+(c-a)*u,b+(d-b)*u,r+(s-r)*u)}};
+// a leg: hip or shoulder, knee, ankle, then a big soft paw. far legs are in shade
+const leg=(P,far,a,b,c,pa=0,claws)=>{const l=far?'2':'1';limb(P,l,a,b,c);const [x,y]=c;P.g.save();P.g.translate(x,y);P.g.rotate(pa);P.el(l,2.2,1.4,5.6,3.7);P.el(far?'1':'4',3.4,2.4,4,2.2);P.line('k',.9,[4.2,1.6],[4.6,4.4]);P.line('k',.9,[6.6,1.2],[7,3.6]);if(claws)for(const q of[-.6,1.6,3.6])P.line('w',1.3,[7.4,q],[11,q+1]);P.g.restore();
+  if(!far&&a[2]>8)cloud(P,a[0]-.6,a[1]-3,7.2,6.6,.5,41);if(!far){const at=(u,o)=>[a[0]+(b[0]-a[0])*u+o,a[1]+(b[1]-a[1])*u];for(const [u,o,r] of[[.62,-2.6,1.7],[.78,2.4,1.5],[1.06,-.4,1.5]])P.el('k',...at(u,o),r,r*.85);P.el('k',(b[0]+c[0])/2,(b[1]+c[1])/2,1.4,1)}};
+const tail=(P,p0,p1,p2)=>{const at=u=>{const v=1-u;return[v*v*p0[0]+2*v*u*p1[0]+u*u*p2[0],v*v*p0[1]+2*v*u*p1[1]+u*u*p2[1]]},r=u=>3.4+1.7*Math.sin(u*2.6);for(let u=0;u<=1;u+=.02)P.el('2',...at(u),r(u));for(let u=0;u<=1;u+=.02){const [x,y]=at(u);P.el('1',x,y-.9,r(u)-.9)}
+  const ring=(u,w)=>{const [a,b]=at(u-.02),[c,d]=at(u+.02),[x,y]=at(u);P.el('k',x,y,w,r(u)+.3,Math.atan2(d-b,c-a))};for(const u of[.24,.4,.56,.72])ring(u,1.5);for(let u=.88;u<=1;u+=.01)P.el('k',...at(u),r(u))};
+// the body: a golden back, shaded flank, cream belly, all clipped to one smooth outline with shoulders and haunches
+const torso=(P,x,y,t,a=0)=>{const g=P.g,out=[[-34,0],[-33,-12,-20,-12.6-a*.3],[-8,-13-a,2,-9.6-a],[12,-9-a*.5,21,-14],[31,-19,41,-13],[42,4,31,12],[20,16.4,9,10-a*.7],[0,5.4-a,-10,8.6-a*.5],[-22,15,-31,10],[-35,6,-34,0]];g.save();g.translate(x,y);g.rotate(t);
+  P.clip(curve(out),()=>{P.rect('1',-50,-40,110,90);P.shape('2',[-40,5],[-22,10,-8,3-a*.6],[4,1-a,14,6-a*.4],[26,10,44,0],[44,30],[-40,30]);P.shape('8',[-14,9.4-a*.5],[0,2.8-a,12,8.6-a*.6],[24,13,38,4],[40,30],[-16,30]);P.shape('4',[-32,-6],[-26,-13,-14,-12.4-a*.6],[0,-10.6-a,10,-10.4-a*.6],[22,-14,36,-17],[36,-22],[-36,-22]);
+    [[-9,-3.4-a*.8,7.4,5.8,.1],[5,-2-a*.8,6.2,5.6,-.1],[19.4,-3.6,7.6,7.4,.2],[31.4,-7,4.6,5.6,.3]].forEach(([u,v,p,q,r],i)=>cloud(P,u,v,p,q,r,i+4));
+    for(const [u,v,p,q] of[[-15.6,5.4-a*.3,2.3,1.6],[-2,3.6-a,2,1.3],[11.4,6-a*.5,2.2,1.5],[27,5.6,2.4,1.8],[-16,-10.4-a*.5,2.2,1.2],[-2,-10-a,2,1.1],[11.6,-9.4-a*.5,2,1.2]])P.el('k',u,v,p,q)});g.restore()};
+// the head is turned a little towards you, so both eyes show
+const head=(P,x,y,t,open,s=1)=>{const g=P.g;g.save();g.translate(x,y);g.rotate(t);g.scale(s,s);
+  P.el('k',-8.6,-9.6,5.2,5.4,-.3);P.el('6',-8,-8.6,3,3.4,-.3);P.el('k',6.6,-10.4,4.6,5.2,.3);P.el('6',6.6,-9.2,2.5,3.2,.3);
+  P.poly('w',[-11,-1],[-16.4,4.6],[-12.2,5.2],[-14.6,9.8],[-9.4,9],[-9.4,13],[-4,10.6],[0,4]);P.el('1',0,-.6,13,11);P.el('4',1,-6,8.6,4.4);P.el('2',-6,6,5,3.4,.6);P.poly('w',[-9,3.4],[-12.4,8],[-8,8.4],[-7.6,11.6],[-2,10],[-1,4]);
+  if(open){P.shape('k',[-.6,6],[7,6,14.6,5],[15,14.4,7.4,16],[-.4,15,-.6,6]);P.shape('m',[.8,7],[7,7,13.4,6.4],[13.4,13,7.4,14.6],[1,13.6,.8,7]);P.el('6',7.2,12.6,4,2)}
+  P.el('w',7,open?4.8:6,7.8,open?3.6:4.6);if(!open)P.el('w',6.8,9.4,5,2.8);
+  if(open){P.poly('w',[1.8,7],[4.8,7.4],[3.6,12]);P.poly('w',[10,7.4],[12.8,6.8],[11.8,11.6]);P.poly('w',[3.4,14],[5.2,14.4],[4.4,11.4]);P.poly('w',[9.8,14.4],[11.4,13.4],[10.6,11.2])}
+  else{P.line('k',1,[7.6,5],[7.6,7.4]);P.line('k',1.1,[2.6,7.6],[5.4,9.6,7.6,7.4]);P.line('k',1.1,[7.6,7.4],[9.8,9.4,12.4,7.2])}
+  for(const [u,v,r,q] of[[-3,-.6,3.9,3.7],[9.4,-1,3.3,3.5]]){P.el('k',u,v,r,q);P.el('5',u+.1,v+.2,r-1,q-1);P.el('k',u+.8,v+.2,1.25,2.2);P.el('w',u-.6,v-1,.9,.9)}
+  P.line('k',1.7,[-7.4,-4.6],[-3.6,-5,-.4,-2.6]);P.line('k',1.7,[6.6,-2.8],[9,-5,12.6,-4.8]);P.el('w',-3.4,-6.4,2,1);P.el('w',9,-6.6,1.7,.9);
+  P.poly('k',[4.4,1],[11,1],[9.6,4],[7.7,5.2],[5.8,4]);P.poly('6',[5.6,1.8],[9.8,1.8],[7.7,4]);
+  P.line('k',1.5,[-2.6,-11],[-2.2,-8]);P.line('k',1.5,[1.6,-11.6],[1.8,-7.6]);P.line('k',1.5,[4.8,-10.4],[4.8,-7.6]);P.line('k',1.5,[-6.6,1.6],[-9.6,1.8,-12,4]);P.line('k',1.4,[-5,4.4],[-7.6,5.6,-9,8.4]);P.dot('k',[3,5],[4.4,6.6],[11.4,5],[10.4,6.4]);g.restore()};
+const CAT={
+  run0:P=>{leg(P,1,[27,40,7],[15,48,4],[7,57,3.2],.5);leg(P,1,[80,40,6.4],[94,48,4],[106,50,3.2],-.1);tail(P,[24,32],[6,30],[7,10]);torso(P,56,35,-.05);leg(P,0,[33,40,9],[25,52,4.6],[13,61,3.4],.4);leg(P,0,[78,43,7.4],[90,54,4.4],[101,59,3.4],.05);head(P,101,25,.03)},
+  run1:P=>{leg(P,1,[36,42,7],[47,52,4],[59,57,3.2],.1);leg(P,1,[78,43,6.4],[73,54,4],[62,60,3.2],.2);tail(P,[25,35],[8,24],[5,38]);torso(P,56,34,.03,5);leg(P,0,[32,41,9],[38,54,4.6],[50,62,3.4],.1);leg(P,0,[80,44,7.4],[84,55,4.2],[74,63,3.4],.3);head(P,101,29,.08)},
+  low:P=>{leg(P,1,[29,50,7],[18,56,4],[16,63,3.2]);leg(P,1,[80,52,6.4],[92,60,4],[100,63,3.2]);tail(P,[23,43],[4,40],[9,17]);torso(P,55,46,.1,1);leg(P,0,[32,51,9],[23,58,4.8],[24,64,3.4]);leg(P,0,[78,55,7.4],[93,62,4.4],[106,63,3.6],.06,1);head(P,98,44,.1,1)},
+  rear:P=>{tail(P,[27,54],[4,62],[6,40]);leg(P,1,[38,50,7],[46,58,4],[42,64,3.2]);leg(P,1,[72,28,6.4],[88,30,4],[97,21,3.2],-.6,1);torso(P,51,40,-.62);leg(P,0,[33,53,9],[38,60,4.8],[31,64,3.4]);leg(P,0,[70,32,7.4],[84,38,4.4],[96,34,3.6],-.5,1);head(P,84,15,-.12,1)},
+  leap:P=>{tail(P,[25,45],[6,52],[5,32]);leg(P,1,[30,47,7],[17,54,4],[9,62,3.2],.7);leg(P,1,[80,32,6.4],[96,30,4],[107,30,3.2],-.05,1);torso(P,55,38,-.2);leg(P,0,[33,49,9],[24,60,4.6],[15,65,3.4],.5);leg(P,0,[79,37,7.4],[94,41,4.4],[106,42,3.6],.06,1);head(P,99,22,-.04,1)}};
+// from behind: head and shoulders come up from the bottom of the screen; when it pounces, both paws are out
+const catBack=k=>P=>{const up=k===2,g=P.g,M=36,Y=up?14:0;
+  for(const d of[-1,1]){const X=x=>M+d*x,hi=(k===0)===(d>0),e=up?[X(17),13]:[X(20.6),hi?31:39];limb(P,'2',[X(17),58+Y,9],up?[X(20.6),36,6.4]:[X(22),48,6.4],[...e,5]);limb(P,'1',[X(16),57+Y,8.4],up?[X(19.8),36,5.4]:[X(21),48,5.4],[...e,4.4]);
+    P.el('1',e[0],e[1]-1,6.6,5.6);P.el('4',e[0],e[1]-3,5,3);for(const q of[-3.4,0,3.4])P.line('w',1.5,[e[0]+q,e[1]-5.6],[e[0]+q*1.15,e[1]-(up?10.4:8)]);for(const q of[-1.8,1.8])P.line('k',.9,[e[0]+q,e[1]-5.4],[e[0]+q,e[1]-2.6]);
+    if(up)for(const [u,v] of[[20,27],[17.6,33],[22.6,37],[18.6,42]])P.el('k',X(u),v,1.9,1.4)}
+  const out=[[M,40+Y],[M+16,40+Y,M+22,52+Y],[M+25,66+Y,M+17,80+Y],[M+14,92+Y,M+19,106+Y],[M+25,122+Y,M+17,142+Y],[M,150+Y,M-17,142+Y],[M-25,122+Y,M-19,106+Y],[M-14,92+Y,M-17,80+Y],[M-25,66+Y,M-22,52+Y],[M-16,40+Y,M,40+Y]];
+  P.clip(curve(out),()=>{P.rect('1',0,0,80,180);for(const d of[-1,1])P.shape('2',[M+d*22,36+Y],[M+d*17,66+Y,M+d*11,90+Y],[M+d*18,120+Y,M+d*12,160+Y],[M+d*34,160+Y],[M+d*34,36+Y]);P.shape('4',[M-4,36+Y],[M-6,90+Y,M-3,150+Y],[M+3,150+Y],[M+6,90+Y,M+4,36+Y]);
+    [[12.4,58,8,8],[10.6,74.6,6.4,7.4],[8.8,89.6,5.4,6.6],[11.4,104,7,7.2],[12.4,120,8,8],[10,136,6.6,6.4]].forEach(([u,v,a,b],i)=>{for(const d of[-1,1])cloud(P,M+d*u,v+Y,a,b,d*.3,i*2+(d>0?1:0)+20,-d*.18,-.1)});for(const v of[50,64,78,95,110,126])for(const d of[-1,1])P.el('k',M+d*2.6,v+Y,1.3,2.4)});
+  // head: two dark rounded ears set wide, cheek fur, and the neck stripes running down on to the back
+  for(const d of[-1,1]){const X=x=>M+d*x;P.shape('k',[X(5),21+Y],[X(8),9+Y,X(15),9.6+Y],[X(21.4),12+Y,X(17.4),25+Y]);P.shape('7',[X(8.6),20+Y],[X(10.4),13+Y,X(14.4),13.4+Y],[X(17.4),15+Y,X(15),23+Y]);P.poly('w',[X(12),27+Y],[X(20.4),32+Y],[X(16.4),34.6+Y],[X(18.4),39.6+Y],[X(12.6),39.4+Y],[X(11.6),43.6+Y],[X(5),40+Y])}
+  P.shape('2',[M,17+Y],[M+17.4,17+Y,M+17,30+Y],[M+15,41+Y,M+9,46+Y],[M-9,46+Y],[M-15,41+Y,M-17,30+Y],[M-17.4,17+Y,M,17+Y]);P.shape('1',[M,17+Y],[M+15.8,17+Y,M+15.2,29+Y],[M+13,38+Y,M+9,50+Y],[M-9,50+Y],[M-13,38+Y,M-15.2,29+Y],[M-15.8,17+Y,M,17+Y]);P.el('4',M,23+Y,9.6,4.6);
+  for(const d of[-1,1]){const X=x=>M+d*x;P.line('k',2.1,[X(2.2),19+Y],[X(4),26+Y,X(3),35+Y]);P.line('k',2.3,[X(3.2),38+Y],[X(3.4),46+Y,X(5.4),53+Y]);P.line('k',2,[X(7.6),22+Y],[X(10),29+Y,X(7.8),37+Y]);P.el('k',X(12),27+Y,1.5,2.2,d*-.2);P.el('k',X(11.6),34+Y,1.3,1.8,d*.3)}};
+// face to face, for the end screen
+const catFace=P=>{const M=36;for(const d of[-1,1]){const X=x=>M+d*x;P.el('k',X(20),13,9,9.4,d*.4);P.el('1',X(19.6),14,6.4,7,d*.4);P.el('6',X(19),15.4,4.2,5,d*.4)}
+  for(const d of[-1,1]){const X=x=>M+d*x;P.poly('w',[X(20),28],[X(33),36],[X(27),38.6],[X(31.4),45.6],[X(24),46],[X(25),53.6],[X(16),51],[X(10),40])}
+  P.el('2',M,33,27,22);P.el('1',M,31.4,26,21);P.el('4',M,20,16,8.4);for(const d of[-1,1]){const X=x=>M+d*x;P.poly('w',[X(20),38],[X(27.6),39.4],[X(24),45.4],[X(20),51.6],[X(10),50])}
+  P.shape('k',[M-13,45],[M,46,M+13,45],[M+13,62,M,64],[M-13,62,M-13,45]);P.shape('m',[M-11,46],[M,48,M+11,46],[M+11,60,M,61.6],[M-11,60,M-11,46]);P.el('6',M,58,6.4,3.6);
+  for(const d of[-1,1]){const X=x=>M+d*x;P.el('w',X(6.8),42.6,8.6,6.6);P.poly('w',[X(6),47],[X(10.6),47],[X(8),56]);P.poly('w',[X(4.6),61],[X(7.8),60],[X(6),54.4]);
+    P.el('k',X(12),29.6,7.6,7.2,d*.2);P.el('5',X(12),30,6,5.6,d*.2);P.el('k',X(11.2),30,2.4,4.6);P.el('w',X(12)-2,27.6,1.7,1.6);P.line('k',2.8,[X(20.4),21.6],[X(13),20,X(4.4),26.4]);P.el('w',X(13),18.4,4,1.8,d*.1);
+    P.line('k',2.4,[X(3),10.6],[X(2.6),14,X(3.2),17.4]);P.line('k',2.2,[X(8.6),11.6],[X(8.4),14,X(9.6),16.4]);P.el('k',X(14.6),14,1.7,1.5);P.line('k',2.4,[X(19.6),31.4],[X(24),32,X(27.4),36.4]);P.line('k',2.2,[X(16.6),36.8],[X(21),38.6,X(23.4),43.6]);
+    for(const [a,b] of[[5,42.6],[9.4,41.8],[7.6,45]])P.el('k',X(a),b,.9,.8);for(const q of[0,3.4])P.line('w',.9,[X(14),42+q],[X(33),39.6+q*2.4])}
+  P.poly('k',[M-6.6,33.4],[M+6.6,33.4],[M+3.6,39],[M,41.4],[M-3.6,39]);P.poly('6',[M-4.6,34.6],[M+4.6,34.6],[M,39]);P.line('k',1.4,[M,41],[M,45.4])};
+return{CAT,catBack,catFace,catFine}})();
+TOKENS.cat=()=>catFine(72,68,.4,catFace);
+for(const k in CAT)S[k]=catFine(124,70,.4,CAT[k]);for(const k of[0,1,2])S['cb'+k]=catFine(72,160,.4,catBack(k));
 for(const k in TOKENS)S[k]=TOKENS[k]();S.vine=vineSprite();Object.assign(S,{cro:crocSprite(.6,.36),open:crocSprite(.86,.44),gr:gate2('r',48),gb:gate2('b',48),grT:gate2('r',95),gbT:gate2('b',95)});
 
 // ---------------------------------------------------------------- leaderboard
@@ -1961,7 +2068,8 @@ let brandOf='xbox',padAt=[];const padBrand=id=>/054c|dualsense|dualshock|playsta
 const nameOf=(s,q)=>s==='pad'?btnName(q):keyName(q),first=(a,s='solo')=>dev==='pad'?btnName(ctl.pad[a][0]):keyName(ctl[s][a][0]);
 const hintText=h=>{                                 // always names the key or button the player really has
   const t=dev==='touch',k=a=>first(a),tail=opt.beat?', as the arrow reaches you':'';
-  return{croc:t?'Crocodile! Swipe to another lane before it snaps':'Crocodile! Change lane before it snaps',jump:(t?'Tap':'Press '+k('jump'))+' to jump'+tail,slide:(t?'Swipe down':'Press '+k('slide'))+' to slide'+tail,
+  return{cat:'Clouded leopard! Jump its low swipe, slide under its high leap',catlane:'Clouded leopard! '+(t?'Swipe to another lane':'Change lane')+' before it pounces',
+    croc:t?'Crocodile! Swipe to another lane before it snaps':'Crocodile! Change lane before it snaps',jump:(t?'Tap':'Press '+k('jump'))+' to jump'+tail,slide:(t?'Swipe down':'Press '+k('slide'))+' to slide'+tail,
     lane:(t?'Swipe sideways to change lane':dev==='pad'?'Use the stick to change lane':k('left')+' and '+k('right')+' change lane')+tail,dash:(t?'Tap Dash':'Press '+k('dash'))+' to dash through crates'+tail,
     gate:'Match your scarf to the gate. '+(t?'Dash':k('dash'))+' swaps red and blue',flip:'Under the roof, '+(t?'tap Flip':'press '+k('flip'))+tail}[h]};
 const howTo=s=>{const k=a=>nameOf(s,ctl[s][a][0]);return`Jump: ${k('jump')}, slide: ${k('slide')}, change lane: ${k('left')} and ${k('right')}, dash: ${k('dash')}`+(ctl[s].flip?', flip: '+k('flip'):'')};
@@ -2176,7 +2284,7 @@ function frame(t){
 function render(dt){
   g.setTransform(U,0,0,U,0,OY);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   if(G.shake>.1&&G.state==='play'){g.translate((Math.random()-.5)*G.shake*.4,(Math.random()-.5)*G.shake*.4);G.shake*=.86}
-  const v=viewOf(G.k);if(v==='trail'){sceneTrail(G.beat);runner(G.beat)}else sceneLanes(G.beat,v);
+  const v=viewOf(G.k);if(v==='trail'){lookBack();sceneTrail(G.beat);runner(G.beat)}else sceneLanes(G.beat,v);
   particles(dt);g.setTransform(U,0,0,U,0,OY);if(G.mode==='crowd')crowdBeat();if(G.trans)transition(dt);if(DUEL)return duelBar();topBar();hud();
 }
 mute(!!store.get('mute',false));who(opt.who);menu();if(fbOn()){forget();fbStart()}
