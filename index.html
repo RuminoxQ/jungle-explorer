@@ -213,7 +213,7 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--y)}input[type=ran
     <form id="eForm" class="fields" autocomplete="off">
       <div class="set"><label for="eOn">Event screen</label><input type="checkbox" id="eOn"><small>Shows only the main game on the start page and keeps a separate leaderboard for this event.</small></div>
       <div class="set"><label for="eDemo">Play a demo when nobody is playing</label><input type="checkbox" id="eDemo"><small>When the start page is left alone, the game plays itself and shows the top scores. Works with the event screen on or off.</small></div>
-      <div class="set"><label for="eLearn">Tutorial before each game</label><select id="eLearn"><option value="short">Short, about 15 seconds</option><option value="full">Full, about 40 seconds</option><option value="off">Off</option></select><small>Short teaches jump, slide and changing lanes. Duels and brackets show each player their controls instead. Players can always skip.</small></div>
+      <div class="set"><label for="eLearn">Tutorial before each game</label><select id="eLearn"><option value="short">Short, about 15 seconds</option><option value="full">Full, about 50 seconds</option><option value="off">Off</option></select><small>Short teaches jump, slide and changing lanes. Duels and brackets show each player their controls instead. Players can always skip.</small></div>
       <div class="two">
         <label>Event name<input id="eName" maxlength="40"></label>
         <label>Prize or message<input id="ePrize" maxlength="70"></label>
@@ -1767,6 +1767,9 @@ const LESSONS={
   dash:{t:'Dash',v:'trail',ask:'dash',see:'A crate blocks the way.',now:'Now! Dash to smash it.',make:c=>add('cra',c,'dash',{safe:true})},
   gate:{t:'Gates',v:'trail',ask:'dash',see:'Your scarf must be the same colour as the gate.',now:'Wrong colour! Dash swaps red and blue.',
     make:c=>add('gate',c,'gate',{col:G.col==='r'?'b':'r',safe:true})},
+  // both: two different attacks, so the second one is taught slowly too
+  cat:{t:'Clouded leopard',v:'trail',both:true,get ask(){return school.n?'slide':'jump'},get see(){return school.n?'It rears up. A high leap is coming.':'A clouded leopard is behind you. It crouches for a low swipe.'},get now(){return school.n?'Now! Slide under it.':'Now! Jump over it.'},
+    make:c=>{const n=school.n,a=c+(n?LAND.slide:LAND.jump);if(!G.chase||G.beat>G.chase.out)G.chase={b0:c-3,lx:0,cat:true};G.chase.out=n?a+.6:1e9;G.chase.b1=n?a+2:1e9;G.ents.push({t:n?'leap':'swipe',c,a,need:n?'slide':'jump',cat:true,ln:0,safe:true})}},
   lane:{t:'Change lane',v:'river',ask:'lane',see:'On the river and the bridge there are three lanes.',now:'Now! Steer to the clear lane.',
     make:c=>{const p=G.p.lane,to=p?0:school.n?-1:1;for(const l of[-1,0,1])if(l!==to)add(l?'tur':'bou',c,'lane',{ln:l,safe:true});for(const u of[.6,1])loot('ban',c+u,3,to)}},
   croc:{t:'Crocodile',v:'river',ask:'lane',see:'A crocodile follows your boat.',now:'It is about to snap! Change lane.',
@@ -1775,7 +1778,7 @@ let school={list:[],i:0,n:0,hold:false,miss:0},afterLearn=null;
 const wantLearn=m=>location.hash!=='#dev'&&m!=='duel'&&m!=='bracket'&&(evOn()?ev.learn!=='off':!store.get('learned',false)),brief=()=>evOn()&&ev.learn==='short';
 const playMode=m=>m!=='relay'&&wantLearn(m)?learn(m,()=>startMode(m),brief()):startMode(m);
 function learn(m,go,short=false){                              // m: the game that follows, which decides the lessons
-  initAudio();dressBoard();afterLearn=go;school={m,short,list:m==='survival'?['lane','croc']:short?['jump','slide','lane']:['jump','slide','dash','gate','lane'],i:0,n:0,hold:false,miss:0,row:null,slow:true,mood:'see'};
+  initAudio();dressBoard();afterLearn=go;school={m,short,list:m==='survival'?['lane','croc']:short?['jump','slide','lane']:['jump','slide','dash','gate','cat','lane'],i:0,n:0,hold:false,miss:0,row:null,slow:true,mood:'see'};
   resetRun(G,{mode:'learn',seed:1,who:opt.who});G.bpm=92;G.hint='';G.beat=-2;G.lead=0;if(m==='survival')G.k=1;
   hudT={};A.D=null;A.next=-8;last=0;show('hud');layout();hud()}
 function lesson(){                                 // called on every step of the world
@@ -1785,12 +1788,12 @@ function lesson(){                                 // called on every step of th
     if(G.beat<e.a+.45)return;
     const bad=q.row.some(o=>o.hurt);q.row=null;q.rest=G.beat+(q.short?.4:.8);
     if(bad){q.miss++;q.mood='bad';q.slow=true;if(q.miss<3)return}else{q.mood='good';sfx.loot()}
-    if(q.n===0&&!bad&&!q.short){q.n=1;q.slow=false}else{q.i++;q.n=0;q.slow=true;q.miss=0;q.fresh=false;if(q.i>=q.list.length){q.end=G.beat+(q.short?2.4:1.6);q.i=q.list.length}}
+    if(q.n===0&&!bad&&!q.short){q.n=1;q.slow=!!l.both}else{q.i++;q.n=0;q.slow=true;q.miss=0;q.fresh=false;if(q.i>=q.list.length){q.end=G.beat+(q.short?2.4:1.6);q.i=q.list.length}}
     return}
   if(G.beat<(q.rest??-1))return;
   if(viewOf(G.k)!==l.v){if(!G.trans){G.sw=Math.ceil(G.beat);changeView();G.bpm=92}return}
   if(G.trans)return;if((q.list[q.i]==='dash'||q.list[q.i]==='gate')&&!G.hasDash)unlock('hasDash');
-  const from=G.ents.length,c=Math.ceil(G.beat)+(q.n||q.miss||q.short?3:4);q.did=false;q.mood=q.miss?'bad':q.n?'own':'see';l.make(c);q.row=G.ents.slice(from).filter(e=>!e.loot)}
+  const from=G.ents.length,c=Math.ceil(G.beat)+(q.n||q.miss||q.short?3:4);q.did=false;q.mood=q.miss?'bad':q.n&&!l.both?'own':'see';l.make(c);q.row=G.ents.slice(from).filter(e=>!e.loot)}
 function lessonEnd(){return G.mode==='learn'&&school.end&&G.beat>school.end}
 function wanted(){const q=school,k=LESSONS[q.list[q.i]]?.ask;if(k!=='lane'||!q.row)return[k==='lane'?'right':k];if(q.row[0].t==='snap')return G.p.lane>0?['left']:G.p.lane<0?['right']:['left','right'];const m=moveFor(q.row);return[m&&TURN_[m[0]]||'left']}
 const TURN_={left:'left',right:'right'};
@@ -1801,7 +1804,7 @@ const GEST={jump:'<circle cx="24" cy="24" r="5" fill="currentColor"/><circle cx=
 function learnUi(){                                // the wooden sign: which key, what to do
   const q=school,done=q.i>=q.list.length,l=LESSONS[q.list[Math.min(q.i,q.list.length-1)]],w=done?[]:wanted(),t=dev==='touch';
   const name=k=>t?{jump:'Tap',slide:'Swipe down',dash:'Dash button',left:'Swipe left',right:'Swipe right'}[k]:dev==='pad'&&(k==='left'||k==='right')?'Stick '+k:first(k),way=w.map(name).join(' or ');
-  const prev=q.mood==='good'||q.mood==='bad',say=done?(q.short?'Now for the real thing!':'Those are the main moves.'):G.trans?'New view coming up.':q.mood==='good'?(q.n&&!q.short?'Nice! Once more, at full speed.':'Nice! Here comes the next move.'):q.mood==='bad'?`Nearly. Try again: ${way}, as the arrow reaches you.`:q.mood==='now'?`${l.now} ${t?way+'.':'Press '+way+'.'}`:q.mood==='go'?'That is it!':q.mood==='own'?`Your turn. ${way}, just as the arrow reaches you.`:`${l.see} Wait for the arrow.`;
+  const prev=q.mood==='good'||q.mood==='bad',say=done?(q.short?'Now for the real thing!':'Those are the main moves.'):G.trans?'New view coming up.':q.mood==='good'?(q.n&&l.both?'Nice! Now its other attack.':q.n&&!q.short?'Nice! Once more, at full speed.':'Nice! Here comes the next move.'):q.mood==='bad'?`Nearly. Try again: ${way}, as the arrow reaches you.`:q.mood==='now'?`${l.now} ${t?way+'.':'Press '+way+'.'}`:q.mood==='go'?'That is it!':q.mood==='own'?`Your turn. ${way}, just as the arrow reaches you.`:`${l.see} Wait for the arrow.`;
   put_('lnTitle',done?'Well done!':G.trans?'Get ready':l.t);put_('lnSay',say);
   const big=done||G.trans?'✓':t&&GEST[w[0]]?w.map(k=>svg(GEST[k])).join(''):way,key=big+w;if(hudT.key!==key){hudT.key=key;$('lnKey').innerHTML='';if(big[0]==='<')$('lnKey').innerHTML=big;else $('lnKey').textContent=big}
   const c=q.hold?'now':done||q.mood==='good'||q.mood==='go'?'good':'';if($('learn').className!==c)$('learn').className=c}
